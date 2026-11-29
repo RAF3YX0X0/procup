@@ -3,13 +3,21 @@
 import { useEffect, useState } from "react";
 import { Mark } from "@/components/brand/Mark";
 import { PressureBar } from "@/components/brand/PressureBar";
-import type { Competition } from "@/content/site";
+import type { WorldId } from "@/content/site";
+
+export interface EmbedTarget {
+  name: string;
+  mark: string;
+  world: WorldId;
+  url: string;
+  note?: string;
+}
 
 /**
- * The registration form, embedded inside a world-themed "terminal" frame so visitors
- * register without leaving the site. Shows a pixel loader until the form has loaded.
+ * An external form (Microsoft/Google Forms) embedded in a world-themed frame so visitors stay on
+ * the site. Currently only used if `ambassadors.formUrl` is set in content/site.ts.
  */
-export function FormEmbed({ c }: { c: Competition }) {
+export function FormEmbed({ c }: { c: EmbedTarget }) {
   const [loaded, setLoaded] = useState(false);
   const [mounted, setMounted] = useState(false);
   // Mount the iframe after hydration so onLoad is always attached; never leave the loader up forever.
@@ -23,7 +31,7 @@ export function FormEmbed({ c }: { c: Competition }) {
       <div className="flex items-center gap-3 border-b-2 border-[var(--w-rule)] bg-black/30 px-4 py-3">
         <Mark src={c.mark} size={28} />
         <p className="font-press text-[9px] tracking-widest text-[var(--w-muted)]">
-          REGISTRATION · <span className="text-[var(--w-acc)]">{c.name.toUpperCase()}</span>
+          FORM · <span className="text-[var(--w-acc)]">{c.name.toUpperCase()}</span>
         </p>
         <span className="ml-auto flex gap-1.5" aria-hidden>
           <span className="h-3 w-3 bg-[#E8382B]" />
@@ -44,8 +52,8 @@ export function FormEmbed({ c }: { c: Competition }) {
         )}
         {mounted ? (
         <iframe
-          src={c.formUrl}
-          title={`${c.name} registration form`}
+          src={c.url}
+          title={`${c.name} form`}
           className="block h-[1600px] w-full border-0 bg-white sm:h-[1350px]"
           loading="lazy"
           allow="clipboard-write"
@@ -55,10 +63,7 @@ export function FormEmbed({ c }: { c: Competition }) {
           <div className="h-[1600px] w-full sm:h-[1350px]" />
         )}
       </div>
-      <p className="border-t-2 border-[var(--w-rule)] px-4 py-3 text-sm text-[var(--w-muted)]">
-        Fee: {c.fee}
-        {c.feeConfirmed ? "" : " (to confirm)"} · You&apos;ll see a confirmation inside the form when it&apos;s submitted.
-      </p>
+      {c.note && <p className="border-t-2 border-[var(--w-rule)] px-4 py-3 text-sm text-[var(--w-muted)]">{c.note}</p>}
     </div>
   );
 }

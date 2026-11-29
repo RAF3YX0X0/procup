@@ -42,11 +42,11 @@ Read this file at the start of every session. It is the single source of truth f
 | Competition | Type | Teams | Prize pool | Prizes (1st / 2nd / 3rd) | Fee per team* |
 |---|---|---|---|---|---|
 | **Build Karo** | AI Hackathon. Teams build a complete, working AI product on a real industry problem statement over two days. Sponsors can set a problem track. | 50 | UP TO PKR 200,000 | 110K / 60K / 30K | PKR 3,000 |
-| **Logic Lagao** | Competitive Programming. A timed algorithmic contest under standard competition rules: speed, accuracy and problem-solving depth. | 65 | UP TO PKR 160,000 | 85K / 50K / 25K | PKR 2,000 |
-| **Finovate** | Fintech Module. Teams design and build a fintech solution (payments, saving, lending, financial inclusion) on a brief from a fintech or banking partner, judged by industry leaders. | 50 | UP TO PKR 140,000 | 80K / 40K / 20K | PKR 2,200 |
+| **Logic Lagao** | Competitive Programming. A timed algorithmic contest under standard competition rules: speed, accuracy and problem-solving depth. | 65 | UP TO PKR 160,000 | 85K / 50K / 25K | PKR 2,500 |
+| **Finovate** | Fintech Module. Teams design and build a fintech solution (payments, saving, lending, financial inclusion) on a brief from a fintech or banking partner, judged by industry leaders. | 50 | UP TO PKR 140,000 | 80K / 40K / 20K | PKR 2,000 |
 | **GG Night** | Social Night: concert, closing ceremony and awards, Saturday 2 January evening. | — | — | — | Passes (later) |
 
-\* Fees and team sizes: keep them in the content config and mark them "to confirm" until the society signs off. Team size per competition is not decided yet; leave a placeholder.
+\* Fees confirmed (match the registration forms). Teams of 2–3 members for every competition. 10% off with a valid brand ambassador or society code (one discount per team). Payment by Easypaisa to 0349 0833806 (Abdul Rafay Hakeem); payment screenshot on WhatsApp to the same number.
 
 ### Two-day outline
 

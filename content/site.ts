@@ -44,8 +44,10 @@ export interface Competition {
   /** Prize pool number only; "UP TO" + "PKR" are added by the <Prize> component. */
   prizePool: string;
   prizes: { place: string; amount: string }[];
-  /** Fee per team. Shown with a "to confirm" tag while `feeConfirmed` is false. */
+  /** Fee per team (display text). Shown with a "to confirm" tag while `feeConfirmed` is false. */
   fee: string;
+  /** Fee per team in PKR, used by the registration form (10% off with an ambassador or society code). */
+  feeAmount: number;
   feeConfirmed: boolean;
   /** Team size is not decided yet. */
   teamSize: string;
@@ -57,26 +59,19 @@ export interface Competition {
   timeline: TimelineItem[];
   judges: { label: string; count: number };
   faqs: Faq[];
-  /** Embedded registration form URL (Microsoft Forms / Google Forms / Tally). Empty string = "Registrations open soon". */
-  formUrl: string;
 }
 
 const env = (v: string | undefined) => (v ?? "").trim();
 
-/** Microsoft Forms response page in embed mode (stays inside the site). */
-const msForm = (id: string) => `https://forms.cloud.microsoft/pages/responsepage.aspx?id=${id}&embed=true`;
-
-/**
- * Registration forms (Microsoft Forms). Short links:
- *  Build Karo  https://forms.cloud.microsoft/r/jLX6tiDq94
- *  Logic Lagao https://forms.cloud.microsoft/r/Zq4SyF8mja
- *  Finovate    https://forms.cloud.microsoft/r/J9A1dZCYP9
- * An env var (NEXT_PUBLIC_FORM_*) overrides these without a code change.
- */
-export const registrationForms = {
-  "build-karo": msForm("syGyEmQEI0KJ5YiINXeLWDgdkVd6K7RCn9KpfNBg0p9UQThDS0tCNEpWSkQ5VDRFWlE3QTNXUzdLVC4u"),
-  "logic-lagao": msForm("syGyEmQEI0KJ5YiINXeLWDgdkVd6K7RCn9KpfNBg0p9UMlJGUDBSQzRMSkVRM09OR0dDUkoyMDVCMC4u"),
-  finovate: msForm("syGyEmQEI0KJ5YiINXeLWDgdkVd6K7RCn9KpfNBg0p9UQzNMUVhPSEZIWThOSkRCR1dGS1FRRlBNRS4u"),
+/** Registration payment details (participant fees only). Shown on the registration form. */
+export const payment = {
+  method: "Easypaisa",
+  number: "0349 0833806",
+  accountName: "Abdul Rafay Hakeem",
+  whatsapp: "+92 349 0833806",
+  whatsappIntl: "923490833806",
+  discountPercent: 10,
+  discountNote: "10% off with a valid brand ambassador or society code (one discount per team).",
 };
 
 export const site = {
@@ -195,8 +190,9 @@ export const site = {
         { place: "3rd", amount: "30,000" },
       ],
       fee: "PKR 3,000 per team",
-      feeConfirmed: false,
-      teamSize: "TBC",
+      feeAmount: 3000,
+      feeConfirmed: true,
+      teamSize: "2–3 members",
       day: "Day 1 – Day 2",
       format: [
         { label: "Duration", value: "Two days, 8 AM – 6 PM (no overnight)" },
@@ -206,7 +202,7 @@ export const site = {
       ],
       eligibility: [
         "Open to all students and learners across Pakistan, colleges first",
-        "Team size: to be confirmed",
+        "Teams of 2–3 members",
         "CNIC or B-Form plus a student ID on the day",
         "Under-18s need guardian consent",
       ],
@@ -230,7 +226,6 @@ export const site = {
         { q: "Can we start before the event?", a: "No. Problem statements are revealed on Day 1 and all building happens on site." },
         { q: "Do we stay overnight?", a: "No. Both days run 8 AM – 6 PM with no overnight stay." },
       ],
-      formUrl: env(process.env.NEXT_PUBLIC_FORM_BUILD_KARO) || registrationForms["build-karo"],
     },
     {
       id: "logic-lagao",
@@ -252,9 +247,10 @@ export const site = {
         { place: "2nd", amount: "50,000" },
         { place: "3rd", amount: "25,000" },
       ],
-      fee: "PKR 2,000 per team",
-      feeConfirmed: false,
-      teamSize: "TBC",
+      fee: "PKR 2,500 per team",
+      feeAmount: 2500,
+      feeConfirmed: true,
+      teamSize: "2–3 members",
       day: "Day 2 · Sat 2 Jan",
       format: [
         { label: "Format", value: "Timed algorithmic contest" },
@@ -264,7 +260,7 @@ export const site = {
       ],
       eligibility: [
         "Open to all students and learners across Pakistan, colleges first",
-        "Team size: to be confirmed",
+        "Teams of 2–3 members",
         "CNIC or B-Form plus a student ID on the day",
         "Under-18s need guardian consent",
       ],
@@ -285,9 +281,8 @@ export const site = {
       faqs: [
         { q: "Which judge system will be used?", a: "Details will be in the rulebook. Expect a standard online judge with instant verdicts." },
         { q: "Can we bring printed notes?", a: "This will be confirmed in the rulebook before registrations close." },
-        { q: "Is it individual or team?", a: "Teams. Team size is being finalised and will be announced here." },
+        { q: "Is it individual or team?", a: "Teams of 2–3 members." },
       ],
-      formUrl: env(process.env.NEXT_PUBLIC_FORM_LOGIC_LAGAO) || registrationForms["logic-lagao"],
     },
     {
       id: "finovate",
@@ -310,9 +305,10 @@ export const site = {
         { place: "2nd", amount: "40,000" },
         { place: "3rd", amount: "20,000" },
       ],
-      fee: "PKR 2,200 per team",
-      feeConfirmed: false,
-      teamSize: "TBC",
+      fee: "PKR 2,000 per team",
+      feeAmount: 2000,
+      feeConfirmed: true,
+      teamSize: "2–3 members",
       day: "Day 1 · Fri 1 Jan",
       format: [
         { label: "Brief", value: "From a fintech or banking partner" },
@@ -322,7 +318,7 @@ export const site = {
       ],
       eligibility: [
         "Open to all students and learners across Pakistan, colleges first",
-        "Team size: to be confirmed",
+        "Teams of 2–3 members",
         "CNIC or B-Form plus a student ID on the day",
         "Under-18s need guardian consent",
       ],
@@ -345,7 +341,6 @@ export const site = {
         { q: "Will we get API access?", a: "Where the partner provides a sandbox, details will be shared with registered teams." },
         { q: "Is design judged too?", a: "Yes. Judges look at the problem, the product, the experience and the pitch." },
       ],
-      formUrl: env(process.env.NEXT_PUBLIC_FORM_FINOVATE) || registrationForms.finovate,
     },
   ] satisfies Competition[],
 

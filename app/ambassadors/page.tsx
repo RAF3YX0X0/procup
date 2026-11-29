@@ -8,7 +8,7 @@ import { ProCupWordmark } from "@/components/brand/Wordmarks";
 import { PressureBar } from "@/components/brand/PressureBar";
 import { LazyAmbassadorForm } from "@/components/forms/LazyAmbassadorForm";
 import { FormEmbed } from "@/components/competition/FormEmbed";
-import { competitions, site } from "@/content/site";
+import { site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Brand Ambassadors",
@@ -56,7 +56,8 @@ function AmbassadorBadge() {
 
 export default function AmbassadorsPage() {
   const a = site.ambassadors;
-  const embed = a.formUrl ? { ...competitions[0], name: "Brand Ambassador", formUrl: a.formUrl, world: "obsidian" as const, mark: "/brand/procup-trophy.svg" } : null;
+  const formUrl: string = a.formUrl;
+  const embed = formUrl ? { name: "Brand Ambassador", url: formUrl, world: "obsidian" as const, mark: "/brand/procup-trophy.svg" } : null;
 
   return (
     <div data-world="obsidian">

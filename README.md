@@ -48,17 +48,11 @@ Everything is in **`content/site.ts`**:
 
 **Team photos:** drop a square JPG (600×600+) into `public/team/` named `firstname-lastname.jpg` (e.g. `areeba-kalwar.jpg`; titles like "Ms." are ignored). The About page picks it up on the next build; until then a generated pixel avatar is shown. You can also set `photo: "file.jpg"` on a person.
 
-**Registration forms:** the three Microsoft Forms are set in `registrationForms` at the top of `content/site.ts` (embed mode, so visitors stay on the site). They appear on `/register` (tabs, deep links `/register#build-karo` etc.) and in each competition's Register section. To swap a form without editing code, set an env var in Vercel:
+**Registration & all forms → Google Sheet:** registration is the site's own stepped form (questions mirror the original Microsoft Forms; edit them in `lib/registration.ts` and `components/forms/RegistrationForm.tsx`). Fees come from `feeAmount` in `content/site.ts`; payment details from `payment`. Every form (registrations, ambassadors, sponsor, contact, notify-me) saves a row to a Google Sheet, one tab per form. **Setup:** [`integrations/google-sheets/README.md`](integrations/google-sheets/README.md).
 
-```
-NEXT_PUBLIC_FORM_BUILD_KARO=https://forms.cloud.microsoft/pages/responsepage.aspx?id=…&embed=true
-NEXT_PUBLIC_FORM_LOGIC_LAGAO=…
-NEXT_PUBLIC_FORM_FINOVATE=…
-```
+After **27 Dec 2026** (PKT) the registration form switches to "Registrations closed" automatically, and the API stops accepting registrations.
 
-After **27 Dec 2026** (PKT) the register sections switch to "Registrations closed" automatically. Note: Microsoft Forms sets its own third-party cookies inside the iframe; that lowers the Lighthouse "Best Practices" score on `/register` and can't be changed from our side.
-
-**Brand Ambassadors (`/ambassadors`):** copy, perks, steps and FAQs are in `ambassadors` in `content/site.ts`. Applications use the built-in form (emailed via Resend like the sponsor form). To use a Microsoft/Google form instead, set `ambassadors.formUrl` to its embed link.
+**Brand Ambassadors (`/ambassadors`):** copy, perks, steps and FAQs are in `ambassadors` in `content/site.ts`. Applications use the built-in form (emailed via Resend like the sponsor form). Applications also go to the **Brand ambassadors** tab of the sheet. To use a Microsoft/Google form instead, set `ambassadors.formUrl` to its embed link.
 
 **Numbers:** digits in the pixel font come from Jersey 15 (`assets/fonts/Jersey15-digits.woff2`) because Pixelify Sans digits are hard to read; this is automatic for all text set in Pixelify.
 
@@ -88,7 +82,8 @@ app/
   gg-night/             coming-soon world (no Tekno Fest)
   register/ ambassadors/ about/ sponsor/ contact/
   not-found.tsx         "You fell into the void"
-  api/enquiry/route.ts  sponsor / contact / notify → Resend (zod, honeypot, rate limit)
+  api/enquiry/route.ts  sponsor / contact / ambassador / notify → Google Sheet + Resend
+  api/register/route.ts team registrations → Google Sheet (email fallback)
   */opengraph-image.tsx per-page OG images (next/og, Anton + unaltered brand marks)
   sitemap.ts robots.ts
 components/
@@ -138,8 +133,8 @@ Honeypot field and a per-IP rate limit of 5 submissions per 10 minutes. The limi
 
 ## Before launch
 
+- [ ] Google Sheet connected (`GOOGLE_SHEETS_WEBHOOK_URL`, `GOOGLE_SHEETS_SECRET`)
 - [ ] `RESEND_API_KEY` + verified sender domain
-- [ ] Final fees → `feeConfirmed: true`; team sizes
 - [ ] Rulebooks (replace rule summaries) and judges
 - [ ] Team photos in `public/team/`; Tekno Fest team names and roles
 - [ ] Confirmed sponsor logos in `public/partners/` (ProCUP 2027 partners only)

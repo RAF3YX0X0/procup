@@ -1,21 +1,46 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { LazyNotifyForm } from "@/components/forms/LazyNotifyForm";
-import { FormEmbed } from "./FormEmbed";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { Countdown } from "@/components/ui/Countdown";
 import { isRegistrationOpen } from "@/lib/dates";
 import { site, type Competition } from "@/content/site";
 
+// The form code (react-hook-form + zod) is split out and loaded when the section nears the viewport.
+const RegistrationForm = dynamic(() => import("@/components/forms/RegistrationForm").then((m) => m.RegistrationForm), {
+  loading: () => <FormSkeleton />,
+});
+
+function FormSkeleton() {
+  return (
+    <div className="panel grid min-h-[520px] place-items-center p-8 text-center" aria-hidden>
+      <p className="font-pixel text-2xl font-bold text-[var(--w-muted)]">Loading the registration form…</p>
+    </div>
+  );
+}
+
 /**
  * Registration for one competition:
- *  - after 27 Dec 2026 → closed (automatically, checked in the browser so static pages stay correct)
- *  - no form URL yet    → "Registrations open soon" + notify-me
- *  - otherwise          → the form embedded in a themed frame (visitors stay on the site)
+ *  - after 27 Dec 2026 → closed (checked in the browser, so cached static pages stay correct)
+ *  - otherwise          → the website's own registration form; submissions go to the Google Sheet
  */
 export function RegisterSection({ c }: { c: Competition }) {
   const [open, setOpen] = useState<boolean>(true);
+  const [near, setNear] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
   useEffect(() => setOpen(isRegistrationOpen()), []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "800px" });
+    io.observe(el);
+    const t = window.setTimeout(() => setNear(true), 5000);
+    return () => {
+      io.disconnect();
+      clearTimeout(t);
+    };
+  }, []);
 
   if (!open) {
     return (
@@ -33,25 +58,6 @@ export function RegisterSection({ c }: { c: Competition }) {
     );
   }
 
-  if (!c.formUrl) {
-    return (
-      <div className="panel grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
-        <div>
-          <p className="eyebrow">Registrations open soon</p>
-          <p className="mt-2 font-pixel text-3xl font-bold">The {c.name} form is almost ready.</p>
-          <p className="mt-3 max-w-xl text-[var(--w-muted)]">Leave your email and we&apos;ll tell you the moment it opens. Registrations close {site.event.registrationClosesLabel}.</p>
-          <div className="mt-6">
-            <LazyNotifyForm topic={c.id} label="Notify me" successText={`We'll email you when ${c.name} registrations open.`} />
-          </div>
-        </div>
-        <div>
-          <p className="mb-2 font-press text-[9px] tracking-widest text-[var(--w-muted)]">REGISTRATION CLOSES IN</p>
-          <Countdown to={site.event.registrationClosesISO} label={`Time left to register for ${c.name}`} size="sm" doneText="Closed" />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -62,10 +68,10 @@ export function RegisterSection({ c }: { c: Competition }) {
           </div>
         </div>
         <p className="max-w-sm text-sm text-[var(--w-muted)]">
-          One form per team. Registrations close {site.event.registrationClosesLabel}.
+          One form per team · {c.teamSize} · {c.fee}. Registrations close {site.event.registrationClosesLabel}.
         </p>
       </div>
-      <FormEmbed c={c} />
+      <div ref={ref}>{near ? <RegistrationForm c={c} /> : <FormSkeleton />}</div>
     </div>
   );
 }

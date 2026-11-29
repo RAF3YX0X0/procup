@@ -2,9 +2,18 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { enquirySchema, type EnquiryInput } from "@/lib/schemas";
 import { rateLimit } from "@/lib/rateLimit";
+import { appendRow, sheetsConfigured } from "@/lib/sheets";
 import { site } from "@/content/site";
 
 export const runtime = "nodejs";
+
+/** Google Sheet tab per form. */
+const tabs: Record<EnquiryInput["kind"], string> = {
+  sponsor: "Sponsor enquiries",
+  contact: "Contact",
+  ambassador: "Brand ambassadors",
+  notify: "Notify me",
+};
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -94,29 +103,43 @@ export async function POST(req: Request) {
     .map(([k, v]) => `<tr><td style="vertical-align:top;color:#666">${esc(k)}</td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`)
     .join("")}</table><p style="color:#999;font-size:12px">Sent from the ProCUP 2027 website.</p></div>`;
 
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    if (process.env.NODE_ENV !== "production") {
-      console.info(`[enquiry] RESEND_API_KEY not set — would send:\n${subject}\n${text}`);
-      return NextResponse.json({ ok: true, dev: true });
+  // Save to the Google Sheet and email the society; succeed if either worked.
+  let saved = false;
+  if (sheetsConfigured()) {
+    try {
+      await appendRow(tabs[parsed.data.kind], Object.fromEntries(rows));
+      saved = true;
+    } catch (e) {
+      console.error("[enquiry] sheet append failed", e);
     }
-    return NextResponse.json({ ok: false, error: `Our form is offline right now. Please email ${site.email}.` }, { status: 503 });
   }
 
-  try {
-    const resend = new Resend(key);
-    const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM || "ProCUP 2027 <onboarding@resend.dev>",
-      to: [site.email],
-      replyTo,
-      subject: `[ProCUP 2027] ${subject}`,
-      text,
-      html,
-    });
-    if (error) throw new Error(error.message);
-    return NextResponse.json({ ok: true });
-  } catch (e) {
-    console.error("[enquiry] send failed", e);
-    return NextResponse.json({ ok: false, error: `Something went wrong. Please email ${site.email}.` }, { status: 502 });
+  const key = process.env.RESEND_API_KEY;
+  // Notify-me signups only go to the sheet (no email per signup) when the sheet is set up.
+  const shouldEmail = key && !(saved && parsed.data.kind === "notify");
+  if (shouldEmail) {
+    try {
+      const { error } = await new Resend(key).emails.send({
+        from: process.env.RESEND_FROM || "ProCUP 2027 <onboarding@resend.dev>",
+        to: [site.email],
+        replyTo,
+        subject: `[ProCUP 2027] ${subject}`,
+        text,
+        html,
+      });
+      if (error) throw new Error(error.message);
+      saved = true;
+    } catch (e) {
+      console.error("[enquiry] email failed", e);
+    }
   }
+
+  if (saved) return NextResponse.json({ ok: true });
+  if (process.env.NODE_ENV !== "production" && !sheetsConfigured() && !key) {
+    console.info(`[enquiry] Sheets/Resend not configured — would save to tab "${tabs[parsed.data.kind]}":
+${subject}
+${text}`);
+    return NextResponse.json({ ok: true, dev: true });
+  }
+  return NextResponse.json({ ok: false, error: `Something went wrong. Please email ${site.email}.` }, { status: 503 });
 }

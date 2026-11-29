@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { CompetitionPage } from "@/components/competition/CompetitionPage";
+import { getCompetition } from "@/content/site";
+
+const c = getCompetition("finovate");
+
+export const metadata: Metadata = {
+  title: `${c.name} · ${c.type}`,
+  description: `${c.summary} UP TO PKR ${c.prizePool} in prizes, ${c.teams} teams. ProCUP 2027, 1–2 January 2027, MAJU Campus, Karachi.`,
+  alternates: { canonical: "/finovate" },
+  openGraph: { url: "/finovate", title: `${c.name} · ProCUP 2027`, description: c.summary },
+};
+
+export const revalidate = 3600;
+
+export default function Page() {
+  return <CompetitionPage c={c} />;
+}

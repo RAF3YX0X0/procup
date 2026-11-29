@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# Large duplicates / reference-only material (the site serves public/video; references aren't shipped)
+assets/video/
+assets/reference/
+
+# Local tooling
+.claude/

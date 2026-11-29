@@ -20,7 +20,7 @@
   --font-press: var(--ff-press), ui-monospace, monospace;
   --font-vt: var(--ff-vt), ui-monospace, monospace;
   --font-mono: var(--ff-mono), ui-monospace, monospace;
-  --font-urdu: var(--ff-urdu), var(--ff-urdu-alt), serif;
+  --font-urdu: var(--ff-urdu), "Noto Nastaliq Urdu", serif;
   --font-body: var(--ff-body), system-ui, sans-serif;
 }
 
@@ -30,7 +30,7 @@ html {
   --font-press: var(--ff-press), ui-monospace, monospace;
   --font-vt: var(--ff-vt), ui-monospace, monospace;
   --font-mono: var(--ff-mono), ui-monospace, monospace;
-  --font-urdu: var(--ff-urdu), var(--ff-urdu-alt), serif;
+  --font-urdu: var(--ff-urdu), "Noto Nastaliq Urdu", serif;
   --font-body: var(--ff-body), system-ui, sans-serif;
 }
 

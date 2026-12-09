@@ -3,11 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Mark } from "@/components/brand/Mark";
 import { ProCupWordmark } from "@/components/brand/Wordmarks";
 import { PressureBar } from "@/components/brand/PressureBar";
-import { LITE_KEY, readLite } from "@/components/world/Lazy3D";
 import { routes, site } from "@/content/site";
 
 export function Footer() {
@@ -76,7 +74,6 @@ export function Footer() {
               ),
             )}
           </ul>
-          <LiteToggle />
         </div>
       </div>
       <div className="border-t-2 border-[var(--w-rule)]">
@@ -86,28 +83,5 @@ export function Footer() {
         </div>
       </div>
     </footer>
-  );
-}
-
-function LiteToggle() {
-  const [lite, setLite] = useState(false);
-  useEffect(() => setLite(readLite()), []);
-  return (
-    <label className="mt-6 flex cursor-pointer items-center gap-3 text-sm">
-      <input
-        type="checkbox"
-        className="h-5 w-5 accent-[var(--w-acc)]"
-        checked={lite}
-        onChange={(e) => {
-          const v = e.target.checked;
-          setLite(v);
-          try {
-            localStorage.setItem(LITE_KEY, v ? "1" : "0");
-          } catch {}
-          window.dispatchEvent(new Event("procup:lite"));
-        }}
-      />
-      Lite mode (turn off 3D worlds)
-    </label>
   );
 }

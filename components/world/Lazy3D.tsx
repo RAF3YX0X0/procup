@@ -51,17 +51,22 @@ function hasWebGL2(): boolean {
  */
 export function Lazy3D({ world, onActive }: { world: WorldId; onActive?: (on: boolean) => void }) {
   const [mount, setMount] = useState(false);
+  // Bumped whenever Lite mode is toggled so the effect re-runs and re-checks capability.
+  const [liteTick, setLiteTick] = useState(0);
+
+  useEffect(() => {
+    const onLite = () => setLiteTick((n) => n + 1);
+    window.addEventListener("procup:lite", onLite);
+    return () => window.removeEventListener("procup:lite", onLite);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-    const onLite = () => {
-      if (readLite()) {
-        setMount(false);
-        onActive?.(false);
-      }
-    };
-    window.addEventListener("procup:lite", onLite);
-    if (!capable()) return () => window.removeEventListener("procup:lite", onLite);
+    if (!capable()) {
+      setMount(false);
+      onActive?.(false);
+      return;
+    }
 
     const events = ["pointermove", "touchstart", "scroll", "keydown"] as const;
     const cleanup = () => events.forEach((e) => window.removeEventListener(e, go));
@@ -80,9 +85,8 @@ export function Lazy3D({ world, onActive }: { world: WorldId; onActive?: (on: bo
       cancelled = true;
       cleanup();
       if (timer) clearTimeout(timer);
-      window.removeEventListener("procup:lite", onLite);
     };
-  }, [onActive]);
+  }, [onActive, liteTick]);
 
   if (!mount) return null;
   return (

@@ -58,7 +58,6 @@ Read this file at the start of every session. It is the single source of truth f
 | Date | Milestone |
 |---|---|
 | 2 Dec 2026 | Introductory session and ProCUP 2027 reveal (C-Block Auditorium) |
-| 8–10 Dec 2026 | College and campus outreach drives |
 | 27 Dec 2026 | Registrations close |
 | 1–2 Jan 2027 | ProCUP 2027 |
 
@@ -71,9 +70,9 @@ Read this file at the start of every session. It is the single source of truth f
 | Name | Role |
 |---|---|
 | Ms. Aiman Fatima | Faculty Advisor |
-| Areeba Kalwar | President |
-| Maaz [surname TBC] | Associate President |
-| Wasam Haider | Vice President |
+| Areeba Kalwar | ProCUP Lead |
+| Maaz [surname TBC] | Chairperson |
+| Wasam Haider | ProCUP Co-Lead |
 | Abdul Rafay Hakeem | PR/GR & Sponsorships Lead |
 | Arham [surname TBC] | Marketing Lead |
 | Danish [surname TBC] | Event Management Lead |

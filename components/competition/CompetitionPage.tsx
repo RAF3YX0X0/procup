@@ -43,7 +43,7 @@ export function CompetitionPage({ c }: { c: Competition }) {
             <div className="anim-ignite" style={{ animationDelay: ".15s" }}>
               <Mark src={c.mark} size={96} priority className="drop-shadow-[0_0_24px_var(--w-glow)]" />
             </div>
-            <h1 className="mt-5 text-[clamp(3.4rem,13vw,7.5rem)] anim-ignite-soft" style={{ animationDelay: ".3s" }}>
+            <h1 className={`mt-5 anim-ignite-soft ${c.id === "finovate" ? "text-[clamp(2.4rem,9vw,5rem)] tracking-tight" : "text-[clamp(3.4rem,13vw,7.5rem)]"}`} style={{ animationDelay: ".3s" }}>
               <CompetitionWordmark id={c.id} />
             </h1>
             <p className="mt-3 font-pixel text-2xl font-medium text-[var(--w-text)]">

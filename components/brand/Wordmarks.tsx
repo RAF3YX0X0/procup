@@ -7,7 +7,10 @@ export function ProCupWordmark({ className = "", as: Tag = "span", year = false 
   return (
     <Tag className={`inline-block font-pixel leading-[0.9] ${className}`}>
       <span style={{ fontWeight: 500, color: "#F5EEE6" }}>Pro</span>
-      <span style={{ fontWeight: 700, color: "#FF6B1A" }}>CUP</span>
+      <span style={{ fontWeight: 700, color: "#FF6B1A" }}>
+        {/* Pixelify's "C" reads as an "O" at small sizes, so cut a clear opening on its right side. */}
+        <span className="inline-block" style={{ clipPath: "polygon(0 0,100% 0,100% 30%,58% 30%,58% 70%,100% 70%,100% 100%,0 100%)" }}>C</span>UP
+      </span>
       {year ? <span style={{ fontWeight: 700, color: "#FFC233" }}> 2027</span> : null}
     </Tag>
   );

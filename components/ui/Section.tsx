@@ -8,6 +8,7 @@ export function Section({
   children,
   className = "",
   headClass = "",
+  titleClass = "",
 }: {
   id?: string;
   eyebrow?: string;
@@ -16,6 +17,7 @@ export function Section({
   children?: ReactNode;
   className?: string;
   headClass?: string;
+  titleClass?: string;
 }) {
   const hid = id ? `${id}-title` : undefined;
   return (
@@ -25,7 +27,7 @@ export function Section({
           <header className={`mb-10 max-w-3xl ${headClass}`}>
             {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
             {title && (
-              <h2 id={hid} className="h-display text-4xl sm:text-5xl md:text-6xl">
+              <h2 id={hid} className={`h-display text-4xl sm:text-5xl md:text-6xl ${titleClass}`}>
                 {title}
               </h2>
             )}

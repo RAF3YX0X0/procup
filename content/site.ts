@@ -365,8 +365,8 @@ export const site = {
 
   team: [
     { name: "Ms. Aiman Fatima", role: "Faculty Advisor" },
-    { name: "Areeba Kalwar", role: "ProCUP Lead" },
     { name: "Maaz", role: "Chairperson" },
+    { name: "Areeba Kalwar", role: "ProCUP Lead" },
     { name: "Wasam Haider", role: "ProCUP Co-Lead" },
     { name: "Abdul Rafay Hakeem", role: "PR/GR & Sponsorships Lead" },
     { name: "Arham", role: "Marketing Lead" },

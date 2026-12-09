@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { splitCountdown } from "@/lib/dates";
 import { Prize } from "@/components/brand/Prize";
-import type { Competition } from "@/content/site";
+import { site, type Competition } from "@/content/site";
 
 /* ---------------- Logic Lagao: code rain ---------------- */
 export function CodeRain({ className = "" }: { className?: string }) {
@@ -89,7 +89,7 @@ export function Terminal({ c, contestISO }: { c: Competition; contestISO: string
         <p className="text-[var(--w-muted)]">&gt; contest: {c.type.toLowerCase()}</p>
         <p className="text-[var(--w-muted)]">&gt; teams: {c.teams}</p>
         <p className="text-[var(--w-muted)]">
-          &gt; prize_pool: <Prize amount={c.prizePool} className="text-[var(--w-acc)]" />
+          &gt; prize_pool: <Prize amount={site.event.prizePool} className="text-[var(--w-acc)]" />
         </p>
         <p className="text-[var(--w-muted)]">&gt; when: {c.day}</p>
         <p className="pt-2 text-xs text-[var(--w-muted)]">CONTEST CLOCK</p>

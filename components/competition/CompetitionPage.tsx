@@ -11,12 +11,9 @@ import { BuildHotbar, CodeRain, Terminal, Ticker } from "./WorldHud";
 import { JsonLd, competitionJsonLd } from "@/lib/jsonld";
 import { competitions, site, type Competition } from "@/content/site";
 
-const placeColors = { "1st": "#FFC233", "2nd": "#D9D0C3", "3rd": "#E0920F" } as Record<string, string>;
-const podiumHeights = { "1st": "h-44", "2nd": "h-32", "3rd": "h-24" } as Record<string, string>;
 
 export function CompetitionPage({ c }: { c: Competition }) {
   const others = competitions.filter((x) => x.id !== c.id);
-  const podium = [c.prizes[1], c.prizes[0], c.prizes[2]];
 
   return (
     <div data-world={c.world}>
@@ -54,7 +51,7 @@ export function CompetitionPage({ c }: { c: Competition }) {
               <div className="panel p-3">
                 <dt className="font-press text-[8px] tracking-widest text-[var(--w-muted)]">PRIZE POOL</dt>
                 <dd className="mt-1 font-pixel text-lg font-bold leading-tight text-[var(--w-acc)] sm:text-2xl">
-                  <Prize amount={c.prizePool} />
+                  <Prize amount={site.event.prizePool} />
                 </dd>
               </div>
               <div className="panel p-3">
@@ -89,7 +86,7 @@ export function CompetitionPage({ c }: { c: Competition }) {
       {c.world === "overworld" && (
         <>
           <Ticker
-            prize={{ label: "FINOVATE", amount: c.prizePool }}
+            prize={{ label: "FINOVATE", amount: site.event.prizePool }}
             items={[`${c.teams} TEAMS`, "PAYMENTS", "SAVING", "LENDING", "FINANCIAL INCLUSION", site.event.datesShort, "REGISTRATIONS CLOSE 27 DEC"]}
           />
           <p className="container-x py-2 text-xs text-[var(--w-muted)]">
@@ -100,7 +97,7 @@ export function CompetitionPage({ c }: { c: Competition }) {
       {c.world !== "overworld" && <Divider />}
 
       {/* ---------------- WHAT IT IS ---------------- */}
-      <Section id="about" eyebrow={`What is ${c.name}?`} title={c.summary}>
+      <Section id="about" eyebrow={`What is ${c.name}?`} title={c.summary} titleClass="!text-2xl sm:!text-3xl md:!text-4xl">
         <div className="grid max-w-3xl gap-4 text-lg text-[var(--w-muted)]">
           {c.description.map((p) => (
             <p key={p}>{p}</p>
@@ -119,25 +116,6 @@ export function CompetitionPage({ c }: { c: Competition }) {
             </li>
           ))}
         </ul>
-      </Section>
-
-      <Divider />
-
-      {/* ---------------- PRIZES ---------------- */}
-      <Section id="prizes" eyebrow="Prizes" title={<Prize amount={c.prizePool} className="text-[var(--w-acc)]" />} lead={`Split across the top three ${c.name} teams.`}>
-        <ol className="mx-auto grid max-w-2xl grid-cols-3 items-end gap-2 sm:gap-4" aria-label="Prize podium">
-          {podium.map((p) => (
-            <li key={p.place} className="text-center">
-              <p className="font-pixel text-base font-bold sm:text-2xl">PKR {p.amount}</p>
-              <div
-                className={`mt-3 grid place-items-start justify-center pt-3 ${podiumHeights[p.place]}`}
-                style={{ background: placeColors[p.place], boxShadow: "inset -6px -6px 0 rgb(0 0 0 / .25), inset 6px 6px 0 rgb(255 255 255 / .3)" }}
-              >
-                <span className="font-pixel text-3xl font-bold text-black sm:text-5xl">{p.place}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
       </Section>
 
       <Divider />

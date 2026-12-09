@@ -63,27 +63,6 @@ export default function HomePage() {
             <PrizeCounter amount={site.event.prizePool} />
           </p>
           <PressureBar className="mx-auto mt-8 h-5 w-full max-w-xl" />
-          <div className="mx-auto mt-10 max-w-5xl text-left">
-            <h3 className="text-center font-pixel text-2xl font-bold">Prize distribution</h3>
-            <ul className="mt-4 grid gap-3 md:grid-cols-3">
-              {competitions.map((c) => (
-                <li key={c.id} data-world={c.world} className="panel pixel-corners p-4">
-                  <p className="font-pixel text-xl font-bold text-[var(--w-acc)]">{c.name}</p>
-                  <p className="mt-1 font-pixel text-lg font-bold">
-                    <Prize amount={c.prizePool} />
-                  </p>
-                  <dl className="mt-3 grid gap-1 border-t-2 border-[var(--w-rule)] pt-3">
-                    {c.prizes.map((p) => (
-                      <div key={p.place} className="flex justify-between font-pixel text-lg">
-                        <dt className="text-[var(--w-muted)]">{p.place}</dt>
-                        <dd className="font-bold">PKR {p.amount}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </li>
-              ))}
-            </ul>
-          </div>
           <ul className="mx-auto mt-10 grid max-w-3xl gap-3 sm:grid-cols-3">
             {site.event.scale.map((s) => (
               <li key={s.label} className="panel pixel-corners p-4">
@@ -106,7 +85,7 @@ export default function HomePage() {
             Three portals. <span className="text-[var(--w-acc)]">One cup.</span>
           </>
         }
-        lead="Every competition is its own world. Step through a portal to see the format, prizes and registration form."
+        lead="Every competition is its own world. Step through a portal to see the format and registration form."
       >
         <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {competitions.map((c) => (

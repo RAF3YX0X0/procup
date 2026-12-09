@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Mark } from "@/components/brand/Mark";
 import { ProCupWordmark } from "@/components/brand/Wordmarks";
 import { SoundToggle } from "./SoundToggle";
+import { LiteToggle } from "./LiteToggle";
 import { worlds, worldForPath } from "@/lib/worlds";
 import { competitions, site } from "@/content/site";
 
@@ -144,6 +145,7 @@ export function Nav() {
           </div>
 
           <div className="ml-auto flex items-center gap-2 lg:ml-2">
+            <LiteToggle />
             <SoundToggle />
             <Link href={registerHref} className="btn btn-primary hidden shrink-0 whitespace-nowrap !min-h-[40px] !px-4 !py-2 !text-sm sm:inline-flex">
               Register

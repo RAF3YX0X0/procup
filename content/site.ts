@@ -135,7 +135,6 @@ export const site = {
 
   keyDates: [
     { date: "2 Dec 2026", title: "Introductory session & ProCUP 2027 reveal", detail: "C-Block Auditorium, MAJU" },
-    { date: "8–10 Dec 2026", title: "College & campus outreach drives", detail: "Across Karachi" },
     { date: "27 Dec 2026", title: "Registrations close", detail: "All competitions" },
     { date: "1–2 Jan 2027", title: "ProCUP 2027", detail: "MAJU Campus, Karachi" },
   ],
@@ -366,9 +365,9 @@ export const site = {
 
   team: [
     { name: "Ms. Aiman Fatima", role: "Faculty Advisor" },
-    { name: "Areeba Kalwar", role: "President" },
-    { name: "Maaz", role: "Associate President" },
-    { name: "Wasam Haider", role: "Vice President" },
+    { name: "Maaz", role: "Chairperson" },
+    { name: "Areeba Kalwar", role: "ProCUP Lead" },
+    { name: "Wasam Haider", role: "ProCUP Co-Lead" },
     { name: "Abdul Rafay Hakeem", role: "PR/GR & Sponsorships Lead" },
     { name: "Arham", role: "Marketing Lead" },
     { name: "Danish", role: "Event Management Lead" },
@@ -481,8 +480,8 @@ export const site = {
   },
 
   socials: [
-    { name: "Instagram", handle: "TBC", url: "" },
-    { name: "LinkedIn", handle: "TBC", url: "" },
+    { name: "Instagram", handle: "@majucodecraft", url: "https://www.instagram.com/majucodecraft/" as string },
+    { name: "LinkedIn", handle: "MAJU CodeCraft", url: "https://www.linkedin.com/company/maju-codecraft/" as string },
   ],
 } as const;
 

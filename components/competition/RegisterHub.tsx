@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Mark } from "@/components/brand/Mark";
-import { Prize } from "@/components/brand/Prize";
 import { CompetitionWordmark } from "@/components/brand/Wordmarks";
 import { RegisterSection } from "./RegisterSection";
 import { competitions, type CompetitionId } from "@/content/site";
@@ -72,7 +71,6 @@ export function RegisterHub() {
                 <span className="mt-1 block text-sm text-[var(--w-muted)]">
                   {x.type} · {x.teams} teams
                 </span>
-                <Prize amount={x.prizePool} className="mt-1 font-pixel text-lg font-bold text-[var(--w-acc)]" />
               </span>
               {on && <span className="absolute inset-x-0 bottom-0 h-1 bg-[var(--w-acc)]" aria-hidden />}
             </button>

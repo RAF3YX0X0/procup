@@ -85,7 +85,7 @@ export default function HomePage() {
             Three portals. <span className="text-[var(--w-acc)]">One cup.</span>
           </>
         }
-        lead="Every competition is its own world. Step through a portal to see the format, prizes and registration form."
+        lead="Every competition is its own world. Step through a portal to see the format and registration form."
       >
         <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {competitions.map((c) => (

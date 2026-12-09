@@ -3,11 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Mark } from "@/components/brand/Mark";
 import { ProCupWordmark } from "@/components/brand/Wordmarks";
 import { PressureBar } from "@/components/brand/PressureBar";
-import { LITE_KEY, readLite } from "@/components/world/Lazy3D";
 import { routes, site } from "@/content/site";
 
 export function Footer() {
@@ -65,8 +63,8 @@ export function Footer() {
             {site.socials.map((s) =>
               s.url ? (
                 <li key={s.name}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="chip hover:text-[var(--w-acc)]">
-                    {s.name}
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.name}: ${s.handle}`} title={s.name} className="grid h-11 w-11 place-items-center border-2 border-[var(--w-rule)] hover:border-[var(--w-acc)] hover:text-[var(--w-acc)]">
+                    <SocialIcon name={s.name} />
                   </a>
                 </li>
               ) : (
@@ -76,7 +74,6 @@ export function Footer() {
               ),
             )}
           </ul>
-          <LiteToggle />
         </div>
       </div>
       <div className="border-t-2 border-[var(--w-rule)]">
@@ -89,25 +86,18 @@ export function Footer() {
   );
 }
 
-function LiteToggle() {
-  const [lite, setLite] = useState(false);
-  useEffect(() => setLite(readLite()), []);
+function SocialIcon({ name }: { name: string }) {
+  if (name === "Instagram")
+    return (
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    );
   return (
-    <label className="mt-6 flex cursor-pointer items-center gap-3 text-sm">
-      <input
-        type="checkbox"
-        className="h-5 w-5 accent-[var(--w-acc)]"
-        checked={lite}
-        onChange={(e) => {
-          const v = e.target.checked;
-          setLite(v);
-          try {
-            localStorage.setItem(LITE_KEY, v ? "1" : "0");
-          } catch {}
-          window.dispatchEvent(new Event("procup:lite"));
-        }}
-      />
-      Lite mode (turn off 3D worlds)
-    </label>
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden>
+      <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6V21h-4v-5c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z" />
+    </svg>
   );
 }

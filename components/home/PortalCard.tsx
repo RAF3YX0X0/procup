@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Mark } from "@/components/brand/Mark";
-import { Prize } from "@/components/brand/Prize";
 import { CompetitionWordmark } from "@/components/brand/Wordmarks";
 import type { Competition } from "@/content/site";
 
@@ -32,8 +31,8 @@ export function PortalCard({ c }: { c: Competition }) {
         <span className="mt-4 block text-[var(--w-muted)]">{c.summary}</span>
         <span className="mt-6 grid grid-cols-2 gap-2 border-t-2 border-[var(--w-rule)] pt-4">
           <span>
-            <span className="block font-press text-[8px] tracking-widest text-[var(--w-muted)]">PRIZE POOL</span>
-            <Prize amount={c.prizePool} className="mt-1 font-pixel text-xl font-bold text-[var(--w-acc)] sm:text-2xl" />
+            <span className="block font-press text-[8px] tracking-widest text-[var(--w-muted)]">TYPE</span>
+            <span className="mt-1 block font-pixel text-xl font-bold text-[var(--w-acc)] sm:text-2xl">{c.type}</span>
           </span>
           <span>
             <span className="block font-press text-[8px] tracking-widest text-[var(--w-muted)]">TEAMS</span>

@@ -1,21 +1,10 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
 import { enquirySchema, type EnquiryInput } from "@/lib/schemas";
 import { rateLimit } from "@/lib/rateLimit";
-import { appendRow, sheetsConfigured } from "@/lib/sheets";
+import { mailConfigured, sendMail, tableHtml } from "@/lib/mail";
 import { site } from "@/content/site";
 
 export const runtime = "nodejs";
-
-/** Google Sheet tab per form. */
-const tabs: Record<EnquiryInput["kind"], string> = {
-  sponsor: "Sponsor enquiries",
-  contact: "Contact",
-  ambassador: "Brand ambassadors",
-  notify: "Notify me",
-};
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 function compose(d: EnquiryInput): { subject: string; rows: [string, string][]; replyTo: string } {
   switch (d.kind) {
@@ -99,35 +88,12 @@ export async function POST(req: Request) {
 
   const { subject, rows, replyTo } = compose(parsed.data);
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
-  const html = `<div style="font-family:system-ui,sans-serif"><h2 style="margin:0 0 12px">${esc(subject)}</h2><table cellpadding="6" style="border-collapse:collapse">${rows
-    .map(([k, v]) => `<tr><td style="vertical-align:top;color:#666">${esc(k)}</td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`)
-    .join("")}</table><p style="color:#999;font-size:12px">Sent from the ProCUP 2027 website.</p></div>`;
 
-  // Save to the Google Sheet and email the society; succeed if either worked.
+  // Every form goes straight to the society inbox (CodeCraft.Society@jinnah.edu).
   let saved = false;
-  if (sheetsConfigured()) {
+  if (mailConfigured()) {
     try {
-      await appendRow(tabs[parsed.data.kind], Object.fromEntries(rows));
-      saved = true;
-    } catch (e) {
-      console.error("[enquiry] sheet append failed", e);
-    }
-  }
-
-  const key = process.env.RESEND_API_KEY;
-  // Notify-me signups only go to the sheet (no email per signup) when the sheet is set up.
-  const shouldEmail = key && !(saved && parsed.data.kind === "notify");
-  if (shouldEmail) {
-    try {
-      const { error } = await new Resend(key).emails.send({
-        from: process.env.RESEND_FROM || "ProCUP 2027 <onboarding@resend.dev>",
-        to: [site.email],
-        replyTo,
-        subject: `[ProCUP 2027] ${subject}`,
-        text,
-        html,
-      });
-      if (error) throw new Error(error.message);
+      await sendMail({ to: site.email, replyTo, subject: `[ProCUP 2027] ${subject}`, text, html: tableHtml(subject, rows) });
       saved = true;
     } catch (e) {
       console.error("[enquiry] email failed", e);
@@ -135,10 +101,8 @@ export async function POST(req: Request) {
   }
 
   if (saved) return NextResponse.json({ ok: true });
-  if (process.env.NODE_ENV !== "production" && !sheetsConfigured() && !key) {
-    console.info(`[enquiry] Sheets/Resend not configured — would save to tab "${tabs[parsed.data.kind]}":
-${subject}
-${text}`);
+  if (process.env.NODE_ENV !== "production" && !mailConfigured()) {
+    console.info(`[enquiry] Email not configured — would email ${site.email}:\n${subject}\n${text}`);
     return NextResponse.json({ ok: true, dev: true });
   }
   return NextResponse.json({ ok: false, error: `Something went wrong. Please email ${site.email}.` }, { status: 503 });

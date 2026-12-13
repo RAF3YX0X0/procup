@@ -1,7 +1,11 @@
-import { site } from "@/content/site";
+import { payment, site } from "@/content/site";
 
 export const registrationClosesAt = new Date(site.event.registrationClosesISO).getTime();
 export const isRegistrationOpen = (now = Date.now()) => now <= registrationClosesAt;
+
+/** Early-bird prices apply until the end of payment.earlyBirdEndsISO (PKT). */
+export const earlyBirdEndsAt = new Date(payment.earlyBirdEndsISO).getTime();
+export const isEarlyBird = (now = Date.now()) => now <= earlyBirdEndsAt;
 
 export function splitCountdown(ms: number) {
   const clamp = Math.max(0, ms);

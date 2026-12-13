@@ -33,20 +33,21 @@ Read this file at the start of every session. It is the single source of truth f
 | Prize pool | UP TO PKR 500,000 |
 | Scale | Up to 165 teams · ~500 participants · 1,500+ footfall |
 | Who can join | All students and learners across Pakistan; colleges first, then university students and self-taught learners |
-| Registrations close | **27 December 2026** |
+| Early bird ends | **25 December 2026** |
+| Registrations close | **31 December 2026** |
 
 **Eligibility notes (FAQ):** bring a CNIC or B-Form plus a student ID. Under-18s need guardian consent and leave by 6 PM unless a guardian attends.
 
 ### Competitions
 
-| Competition | Type | Teams | Prize pool | Prizes (1st / 2nd / 3rd) | Fee per team* |
+| Competition | Type | Teams | Prize pool | Prizes (1st / 2nd / 3rd) | Fee per team* (early bird / normal) |
 |---|---|---|---|---|---|
-| **Build Karo** | AI Hackathon. Teams build a complete, working AI product on a real industry problem statement over two days. Sponsors can set a problem track. | 50 | UP TO PKR 200,000 | 110K / 60K / 30K | PKR 3,000 |
-| **Logic Lagao** | Competitive Programming. A timed algorithmic contest under standard competition rules: speed, accuracy and problem-solving depth. | 65 | UP TO PKR 160,000 | 85K / 50K / 25K | PKR 2,500 |
-| **Finovate** | Fintech Module. Teams design and build a fintech solution (payments, saving, lending, financial inclusion) on a brief from a fintech or banking partner, judged by industry leaders. | 50 | UP TO PKR 140,000 | 80K / 40K / 20K | PKR 2,000 |
+| **Build Karo** | AI Hackathon. Teams build a complete, working AI product on a real industry problem statement over two days. Sponsors can set a problem track. | 50 | UP TO PKR 200,000 | 110K / 60K / 30K | PKR 3,000 / 3,500 |
+| **Logic Lagao** | Competitive Programming. A timed algorithmic contest under standard competition rules: speed, accuracy and problem-solving depth. | 65 | UP TO PKR 160,000 | 85K / 50K / 25K | PKR 2,500 / 3,000 |
+| **Finovate** | Fintech Module. Teams design and build a fintech solution (payments, saving, lending, financial inclusion) on a brief from a fintech or banking partner, judged by industry leaders. | 50 | UP TO PKR 140,000 | 80K / 40K / 20K | PKR 2,000 / 2,500 |
 | **GG Night** | Social Night: concert, closing ceremony and awards, Saturday 2 January evening. | — | — | — | Passes (later) |
 
-\* Fees confirmed (match the registration forms). Teams of 2–3 members for every competition. 10% off with a valid brand ambassador or society code (one discount per team). Payment by Easypaisa to 0349 0833806 (Abdul Rafay Hakeem); payment screenshot on WhatsApp to the same number.
+\* Teams of 2–3 members for every competition. Early-bird prices until 25 Dec, normal prices from 26 Dec. Brand ambassador / society codes work only after early bird and take PKR 500 off the normal price (one discount per team). MAJU teams pay the early-bird price until registrations close (applied automatically, not advertised). No price goes below early bird. Payment account TBC (never Abdul Rafay Hakeem's personal number); the payment screenshot is uploaded on the registration form. Teams get a confirmation email from CodeCraft.Society@jinnah.edu.
 
 ### Two-day outline
 
@@ -58,7 +59,8 @@ Read this file at the start of every session. It is the single source of truth f
 | Date | Milestone |
 |---|---|
 | 2 Dec 2026 | Introductory session and ProCUP 2027 reveal (C-Block Auditorium) |
-| 27 Dec 2026 | Registrations close |
+| 25 Dec 2026 | Early bird ends |
+| 31 Dec 2026 | Registrations close |
 | 1–2 Jan 2027 | ProCUP 2027 |
 
 ---
@@ -70,16 +72,18 @@ Read this file at the start of every session. It is the single source of truth f
 | Name | Role |
 |---|---|
 | Ms. Aiman Fatima | Faculty Advisor |
-| Areeba Kalwar | ProCUP Lead |
-| Maaz [surname TBC] | Chairperson |
-| Wasam Haider | ProCUP Co-Lead |
-| Abdul Rafay Hakeem | PR/GR & Sponsorships Lead |
-| Arham [surname TBC] | Marketing Lead |
-| Danish [surname TBC] | Event Management Lead |
-| Bisma [surname TBC] | Operations Lead |
-| Tooba [surname TBC] | Creatives Lead |
+| Wassam Haider | Convener & Chairperson · Founding Member |
+| Areeba Kalwar | Director General |
+| Abdul Rafay Hakeem | Co-Director General, Lead Sponsorships & Partnerships |
+| Lucky Kumar | Secretary General |
+| Maaz Mashhood | Head of Competitions · Founding Member |
+| Arham Rashid | Head of Awareness · Founding Member |
+| Bisma Shaikh | Head of Operations & Logistics |
+| Ali Danish | Head of Event Management & Security |
+| Syeda Toobah Haider Zaidi | Head of Creatives & Design |
+| Waleed | Head of Vendors & Guest Relations |
 
-Photos go in `assets/team/` named `firstname-lastname.jpg`. Until they exist, show a generated pixel-avatar placeholder.
+Photos are in `public/team/` (600×800 JPEG, 3:4 crop). Anyone without a photo gets a generated pixel avatar.
 
 ### Tekno Fest team (About page)
 
@@ -88,7 +92,7 @@ Names, roles and photos not provided yet. Build the section from the content con
 ### Contacts
 
 - Email: `CodeCraft.Society@jinnah.edu`
-- Partnerships: Abdul Rafay Hakeem, PR/GR & Sponsorships Lead, +92 349 0833806
+- Partnerships (sponsor, ambassador, contact pages and footer only; never for payments): Abdul Rafay Hakeem, Co-Director General, Lead Sponsorships & Partnerships, +92 349 0833806
 - Socials: Instagram / LinkedIn handles TBC (placeholders in config)
 
 ---
@@ -117,11 +121,11 @@ Names, roles and photos not provided yet. Build the section from the content con
 
 ### Wordmarks (build as React components with real text, not images)
 
-- **ProCUP:** Pixelify Sans. "Pro" weight 500 in cream `#F5EEE6`; "CUP" weight 700 in orange `#FF6B1A`. Line-height 0.9.
-- **Build Karo:** "BUILD" Pixelify Sans 700 `#F2EDE4` + Urdu "کرو" in Gulzar/Noto Nastaliq Urdu `#2ED47A`, same size, small gap.
-- **Logic Lagao:** "LOGIC" Pixelify Sans 700 `#E2E8F0` + Urdu "لگاؤ" `#39FF9A`.
-- **Finovate:** "FINOVATE" Pixelify Sans 700 `#EAF4EF` with the "FIN" in gold `#F7C948`.
-- **GG Night:** "GG" Pixelify Sans 700 `#EDEBA8` + "NIGHT" in Press Start 2P `#B983FF`, about 20% of the GG size.
+- **ProCUP:** Jersey 15. "Pro" in cream `#F5EEE6`; "CUP" in orange `#FF6B1A`. Line-height 0.9.
+- **Build Karo:** "BUILD" Jersey 15 `#F2EDE4` + Urdu "کرو" in Gulzar/Noto Nastaliq Urdu `#2ED47A`, same size, small gap.
+- **Logic Lagao:** "LOGIC" Jersey 15 `#E2E8F0` + Urdu "لگاؤ" `#39FF9A`.
+- **Finovate:** "FINOVATE" Jersey 15 `#EAF4EF` with the "FIN" in gold `#F7C948`.
+- **GG Night:** "GG" Jersey 15 `#EDEBA8` + "NIGHT" in Press Start 2P `#B983FF`, about 20% of the GG size.
 - Always show the English name in plain text nearby for accessibility and search.
 
 ### Colour tokens (`assets/brand/brand-tokens.json`)
@@ -138,7 +142,7 @@ The ProCUP "pressure bar" (gold to red blocks: `#FFC233 #FFB02E #FF9A26 #FF8320 
 
 ### Fonts
 
-Pixelify Sans, Press Start 2P, VT323, JetBrains Mono, Gulzar, Noto Nastaliq Urdu via `next/font/google`. Anton and Poppins are in `assets/fonts/` (Poppins for body copy).
+Jersey 15 (pixel display font; replaced Pixelify Sans, whose c/e/g read badly), Press Start 2P, VT323, JetBrains Mono, Gulzar, self-hosted from `assets/fonts/` via `next/font/local`. Anton and Poppins are in `assets/fonts/` (Poppins for body copy).
 
 ### Other assets
 

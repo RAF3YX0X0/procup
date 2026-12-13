@@ -7,6 +7,7 @@ import { CompetitionWordmark } from "@/components/brand/Wordmarks";
 import { Section, Divider } from "@/components/ui/Section";
 import { Faq } from "@/components/ui/Faq";
 import { RegisterSection } from "./RegisterSection";
+import { ExampleProblem } from "./ExampleProblem";
 import { BuildHotbar, CodeRain, Terminal, Ticker } from "./WorldHud";
 import { JsonLd, competitionJsonLd } from "@/lib/jsonld";
 import { competitions, site, type Competition } from "@/content/site";
@@ -87,7 +88,7 @@ export function CompetitionPage({ c }: { c: Competition }) {
         <>
           <Ticker
             prize={{ label: "FINOVATE", amount: site.event.prizePool }}
-            items={[`${c.teams} TEAMS`, "PAYMENTS", "SAVING", "LENDING", "FINANCIAL INCLUSION", site.event.datesShort, "REGISTRATIONS CLOSE 27 DEC"]}
+            items={[`${c.teams} TEAMS`, "PAYMENTS", "SAVING", "LENDING", "FINANCIAL INCLUSION", site.event.datesShort, "REGISTRATIONS CLOSE 31 DEC"]}
           />
           <p className="container-x py-2 text-xs text-[var(--w-muted)]">
             Skyline: original voxel interpretations of I.I. Chundrigar Road landmarks (Pakistan Stock Exchange, State Bank of Pakistan, Habib Bank Plaza, MCB Tower, National Bank of Pakistan HQ). Stylised silhouettes only.
@@ -105,6 +106,21 @@ export function CompetitionPage({ c }: { c: Competition }) {
         </div>
       </Section>
 
+      {/* ---------------- BRIEF (what you could build) ---------------- */}
+      {c.brief && (
+        <Section id="brief" eyebrow="The challenge" title={c.brief.title} lead={c.brief.lead} className="pt-0 sm:pt-0">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {c.brief.items.map((b) => (
+              <li key={b.title} className="panel pixel-corners p-5">
+                <span className="block h-3 w-8 bg-[var(--w-acc)]" aria-hidden />
+                <p className="mt-4 font-pixel text-2xl font-bold leading-tight">{b.title}</p>
+                <p className="mt-2 text-[var(--w-muted)]">{b.text}</p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
       {/* ---------------- FORMAT ---------------- */}
       <Section id="format" eyebrow="Format" title="How it works" className="pt-0 sm:pt-0">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -117,6 +133,16 @@ export function CompetitionPage({ c }: { c: Competition }) {
           ))}
         </ul>
       </Section>
+
+      {/* ---------------- EXAMPLE QUESTION ---------------- */}
+      {c.example && (
+        <>
+          <Divider />
+          <Section id="example" eyebrow="Practice" title="Example question" lead={`The kind of problem you'll face in ${c.name}. Try it before you look at the solution.`}>
+            <ExampleProblem ex={c.example} />
+          </Section>
+        </>
+      )}
 
       <Divider />
 

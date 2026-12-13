@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import Image from "next/image";
 import { useForm, get, type FieldErrors, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
@@ -9,7 +10,7 @@ import { PressureBar } from "@/components/brand/PressureBar";
 import {
   aiLevels,
   crossFieldIssues,
-  expectedFee,
+  feeFor,
   fintechAreas,
   heardFromOptions,
   institutionTypes,
@@ -20,7 +21,11 @@ import {
   yesNo,
   type RegistrationInput,
 } from "@/lib/registration";
+import { isEarlyBird } from "@/lib/dates";
+import { compressImage } from "@/components/forms/compressImage";
 import { payment, site, type Competition } from "@/content/site";
+
+const MAJU_NAME = "Mohammad Ali Jinnah University";
 
 const pkr = (n: number) => `PKR ${n.toLocaleString("en-US")}`;
 
@@ -143,6 +148,69 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Payment screenshot picker: compresses in the browser, keeps a preview, stores a JPEG data URL. */
+function ScreenshotField({ value, onChange, errors }: { value: string; onChange: (dataUrl: string) => void; errors: FieldErrors }) {
+  const id = useId();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ error?: string; size?: number }>({});
+  const bad = !!get(errors, "screenshot") || !!note.error;
+
+  async function pick(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow re-picking the same file
+    if (!file) return;
+    setBusy(true);
+    setNote({});
+    try {
+      const { dataUrl, bytes } = await compressImage(file);
+      onChange(dataUrl);
+      setNote({ size: bytes });
+    } catch (err) {
+      setNote({ error: err instanceof Error ? err.message : "Couldn't read that image." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <p className="label">
+        Payment screenshot<span aria-hidden> *</span>
+      </p>
+      <p id={`${id}-hint`} className="-mt-1 mb-2 text-sm text-[var(--w-muted)]">
+        A screenshot of the payment confirmation showing the transaction ID and amount. We compress it before uploading.
+      </p>
+      <div className="flex flex-wrap items-center gap-4">
+        {value && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={value} alt="Payment screenshot preview" className="h-28 w-auto border-2 border-[var(--w-rule)] bg-black/30 object-contain" />
+        )}
+        <label className={`btn ${value ? "btn-ghost" : "btn-primary"} cursor-pointer`} aria-disabled={busy}>
+          <input
+            id={id}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            aria-invalid={bad}
+            aria-describedby={`${id}-hint${bad ? ` ${id}-err` : ""}`}
+            onChange={pick}
+            disabled={busy}
+          />
+          {busy ? "Compressing…" : value ? "Change screenshot" : "Attach screenshot"}
+        </label>
+        {note.size && !busy && <span className="text-sm text-[var(--w-muted)]">Ready · {Math.max(1, Math.round(note.size / 1024))} KB</span>}
+      </div>
+      {note.error ? (
+        <p id={`${id}-err`} role="alert" className="mt-1.5 text-sm font-medium text-[#FF8A7A]">
+          {note.error}
+        </p>
+      ) : (
+        <Err errors={errors} name="screenshot" id={`${id}-err`} />
+      )}
+    </div>
+  );
+}
+
 /* ---------------- the form ---------------- */
 export function RegistrationForm({ c }: { c: Competition }) {
   const steps = stepFields(c.id);
@@ -157,6 +225,7 @@ export function RegistrationForm({ c }: { c: Competition }) {
     trigger,
     watch,
     getValues,
+    setValue,
     setError,
     formState: { errors },
   } = useForm<RegistrationInput>({
@@ -165,6 +234,7 @@ export function RegistrationForm({ c }: { c: Competition }) {
     defaultValues: {
       competition: c.id,
       teamName: "",
+      maju: false,
       institutionName: "",
       city: "",
       member1: { name: "", email: "", whatsapp: "", year: "", institution: "" },
@@ -183,13 +253,18 @@ export function RegistrationForm({ c }: { c: Competition }) {
       payerName: "",
       payerMobile: "",
       paymentDate: "",
+      screenshot: "",
       website: "",
     },
   });
 
   const hasThird = watch("hasThird") === "Yes";
-  const hasCode = Boolean((watch("ambassadorCode") || "").trim() || (watch("societyCode") || "").trim());
-  const amount = expectedFee(c, hasCode);
+  const maju = Boolean(watch("maju"));
+  const early = isEarlyBird();
+  // Codes only count after early bird (during early bird the form shows an error on the code field).
+  const hasCode = !early && Boolean((watch("ambassadorCode") || "").trim() || (watch("societyCode") || "").trim());
+  const amount = feeFor(c, { maju, hasCode });
+  const codeApplied = hasCode && !maju && amount < c.fees.normal;
 
   const scrollTop = () => top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -238,14 +313,6 @@ export function RegistrationForm({ c }: { c: Competition }) {
   function renderDone() {
     if (!done) return null;
     const v = getValues();
-    const msg = [
-      `ProCUP 2027 · ${c.name} registration`,
-      `Ref: ${done.ref}`,
-      `Team: ${v.teamName}`,
-      `Transaction ID: ${v.tid}`,
-      `Amount: ${pkr(v.amountPaid)}`,
-      "(payment screenshot attached)",
-    ].join("\n");
     return (
       <motion.div role="status" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="panel p-6 sm:p-8">
         <div className="flex items-start gap-4">
@@ -261,25 +328,15 @@ export function RegistrationForm({ c }: { c: Competition }) {
             <p className="mt-1 font-pixel text-4xl font-bold tracking-wider text-[var(--w-acc)]">{done.ref}</p>
           </div>
           <div className="border-2 border-[var(--w-rule)] bg-black/30 p-4">
-            <p className="font-press text-[9px] tracking-widest text-[var(--w-muted)]">AMOUNT DUE</p>
+            <p className="font-press text-[9px] tracking-widest text-[var(--w-muted)]">AMOUNT</p>
             <p className="mt-1 font-pixel text-4xl font-bold">{pkr(done.expected)}</p>
           </div>
         </div>
         <p className="mt-5 text-[var(--w-muted)]">
-          Your registration is confirmed once we verify your payment{hasCode ? " and code" : ""}. If you haven&apos;t yet, send the payment screenshot on WhatsApp with your
-          reference number.
+          We&apos;ve received your registration and payment screenshot. A confirmation email is on its way to {v.member1.email}
+          {hasThird || v.member2.email ? " (the other members are copied in)" : ""}. Keep your reference number for check-in.
         </p>
-        <a
-          href={`https://wa.me/${payment.whatsappIntl}?text=${encodeURIComponent(msg)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-primary mt-5 w-full sm:w-auto"
-        >
-          Send screenshot on WhatsApp
-        </a>
-        <p className="mt-4 text-sm text-[var(--w-muted)]">
-          Questions: {site.email} · WhatsApp {payment.whatsapp}
-        </p>
+        <p className="mt-4 text-sm text-[var(--w-muted)]">Questions: {site.email}</p>
       </motion.div>
     );
   }
@@ -336,6 +393,30 @@ export function RegistrationForm({ c }: { c: Competition }) {
         {step === 0 && (
           <>
             <Text label="Team name" name="teamName" required reg={register("teamName")} errors={errors} />
+            <label className="flex cursor-pointer items-center gap-4 border-2 border-[var(--w-rule)] bg-black/20 p-4 transition-colors has-[:checked]:border-[var(--w-acc)]">
+              <input
+                type="checkbox"
+                className="h-5 w-5 shrink-0 accent-[var(--w-acc)]"
+                {...register("maju", {
+                  onChange: (e: ChangeEvent<HTMLInputElement>) => {
+                    if (e.target.checked) {
+                      setValue("institutionType", "University", { shouldValidate: true });
+                      setValue("institutionName", MAJU_NAME, { shouldValidate: true });
+                      setValue("city", getValues("city") || "Karachi", { shouldValidate: true });
+                    } else if (getValues("institutionName") === MAJU_NAME) {
+                      setValue("institutionName", "");
+                    }
+                  },
+                })}
+              />
+              <span className="grid h-12 w-12 shrink-0 place-items-center bg-white p-1">
+                <Image src="/logos/maju-logo.png" alt="" width={44} height={44} />
+              </span>
+              <span>
+                <span className="block font-bold">Our team is from MAJU</span>
+                <span className="block text-sm text-[var(--w-muted)]">{MAJU_NAME}, Karachi</span>
+              </span>
+            </label>
             <Choice legend="Institution type" name="institutionType" options={institutionTypes} reg={register("institutionType")} errors={errors} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Text label="Institution name" name="institutionName" required autoComplete="organization" reg={register("institutionName")} errors={errors} />
@@ -399,7 +480,7 @@ export function RegistrationForm({ c }: { c: Competition }) {
 
         {step === 3 && (
           <>
-            <Group title="Referral (optional · 10% off)">
+            <Group title={`Referral (optional · PKR ${payment.codeDiscount} off normal prices)`}>
               <Text label="Brand ambassador code" name="ambassadorCode" autoCapitalize="characters" reg={register("ambassadorCode")} errors={errors} />
               <Text label="Society referral code" name="societyCode" autoCapitalize="characters" reg={register("societyCode")} errors={errors} />
               <div className="sm:col-span-2">
@@ -411,14 +492,22 @@ export function RegistrationForm({ c }: { c: Competition }) {
               <p className="font-press text-[9px] tracking-widest text-[var(--w-acc2)]">HOW TO PAY</p>
               <p className="mt-2 font-pixel text-3xl font-bold">
                 {pkr(amount)}
-                {hasCode && <span className="ml-3 align-middle font-body text-sm font-normal text-[var(--w-muted)]">was {pkr(c.feeAmount)} · code applied</span>}
+                {codeApplied && <span className="ml-3 align-middle font-body text-sm font-normal text-[var(--w-muted)]">was {pkr(c.fees.normal)} · code applied</span>}
+                {early && !maju && (
+                  <span className="ml-3 align-middle font-body text-sm font-normal text-[var(--w-muted)]">early-bird price until {payment.earlyBirdEndsLabel}</span>
+                )}
               </p>
               <ol className="mt-3 grid list-decimal gap-1 pl-5 text-[var(--w-muted)]">
-                <li>
-                  Send <strong className="text-[var(--w-text)]">{pkr(amount)}</strong> by {payment.method} to <strong className="text-[var(--w-text)]">{payment.number}</strong> ({payment.accountName}).
-                </li>
-                <li>Send the payment screenshot on WhatsApp to {payment.whatsapp} with your team name and transaction ID.</li>
-                <li>Fill in the payment details below. We confirm your place after verifying the payment{hasCode ? " and code" : ""}.</li>
+                {payment.number ? (
+                  <li>
+                    Send <strong className="text-[var(--w-text)]">{pkr(amount)}</strong> by {payment.method} to <strong className="text-[var(--w-text)]">{payment.number}</strong>
+                    {payment.accountName ? ` (${payment.accountName})` : ""}.
+                  </li>
+                ) : (
+                  <li>Payment account details will be posted here shortly. Please check back before paying.</li>
+                )}
+                <li>Take a screenshot of the payment confirmation and attach it below.</li>
+                <li>Fill in the payment details. We&apos;ll email your team a confirmation when you submit.</li>
               </ol>
             </div>
 
@@ -429,9 +518,8 @@ export function RegistrationForm({ c }: { c: Competition }) {
               <Text label="Mobile number the payment was sent from" name="payerMobile" required type="tel" inputMode="tel" placeholder="03xx xxxxxxx" reg={register("payerMobile")} errors={errors} />
               <Text label="Date of payment" name="paymentDate" required type="date" reg={register("paymentDate")} errors={errors} />
             </Group>
-            <Check name="screenshotSent" reg={register("screenshotSent")} errors={errors}>
-              I have sent (or will send right after submitting) the payment screenshot on WhatsApp to {payment.whatsapp}. *
-            </Check>
+            <input type="hidden" {...register("screenshot")} />
+            <ScreenshotField value={watch("screenshot") || ""} onChange={(v) => setValue("screenshot", v, { shouldValidate: true })} errors={errors} />
           </>
         )}
 

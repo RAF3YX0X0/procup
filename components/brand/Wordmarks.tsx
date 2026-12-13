@@ -2,21 +2,20 @@ import type { CompetitionId } from "@/content/site";
 
 type Props = { className?: string; as?: "span" | "h1" | "h2" | "p" };
 
-/** ProCUP wordmark: "Pro" Pixelify 500 cream, "CUP" Pixelify 700 orange, line-height 0.9. */
+/** ProCUP wordmark: "Pro" Jersey 15 cream, "CUP" Jersey 15 orange, line-height 0.9. */
 export function ProCupWordmark({ className = "", as: Tag = "span", year = false }: Props & { year?: boolean }) {
   return (
     <Tag className={`inline-block font-pixel leading-[0.9] ${className}`}>
       <span style={{ fontWeight: 500, color: "#F5EEE6" }}>Pro</span>
       <span style={{ fontWeight: 700, color: "#FF6B1A" }}>
-        {/* Pixelify's "C" reads as an "O" at small sizes, so cut a clear opening on its right side. */}
-        <span className="inline-block" style={{ clipPath: "polygon(0 0,100% 0,100% 30%,58% 30%,58% 70%,100% 70%,100% 100%,0 100%)" }}>C</span>UP
+        CUP
       </span>
       {year ? <span style={{ fontWeight: 700, color: "#FFC233" }}> 2027</span> : null}
     </Tag>
   );
 }
 
-/** "BUILD" Pixelify 700 + Urdu "کرو" Gulzar green, same size, small gap. */
+/** "BUILD" Jersey 15 700 + Urdu "کرو" Gulzar green, same size, small gap. */
 export function BuildKaroWordmark({ className = "", as: Tag = "span" }: Props) {
   return (
     <Tag className={`inline-flex items-baseline gap-[0.18em] leading-none ${className}`}>
@@ -27,7 +26,7 @@ export function BuildKaroWordmark({ className = "", as: Tag = "span" }: Props) {
   );
 }
 
-/** "LOGIC" Pixelify 700 + Urdu "لگاؤ" green. */
+/** "LOGIC" Jersey 15 700 + Urdu "لگاؤ" green. */
 export function LogicLagaoWordmark({ className = "", as: Tag = "span" }: Props) {
   return (
     <Tag className={`inline-flex items-baseline gap-[0.18em] leading-none ${className}`}>
@@ -38,7 +37,7 @@ export function LogicLagaoWordmark({ className = "", as: Tag = "span" }: Props) 
   );
 }
 
-/** "FINOVATE" Pixelify 700, "FIN" in gold. */
+/** "FINOVATE" Jersey 15 700, "FIN" in gold. */
 export function FinovateWordmark({ className = "", as: Tag = "span" }: Props) {
   return (
     <Tag className={`inline-block font-pixel leading-none ${className}`} style={{ fontWeight: 700 }}>
@@ -48,7 +47,7 @@ export function FinovateWordmark({ className = "", as: Tag = "span" }: Props) {
   );
 }
 
-/** "GG" Pixelify 700 + "NIGHT" Press Start 2P purple at ~20% of the GG size. */
+/** "GG" Jersey 15 700 + "NIGHT" Press Start 2P purple at ~20% of the GG size. */
 export function GGNightWordmark({ className = "", as: Tag = "span" }: Props) {
   return (
     <Tag className={`inline-flex items-end gap-[0.08em] leading-none ${className}`}>

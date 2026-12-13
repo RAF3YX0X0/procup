@@ -6,37 +6,23 @@ import localFont from "next/font/local";
  * by build machine/region and has broken Vercel builds.
  *
  * Sources (all OFL, latin subsets downloaded from Google Fonts as woff2):
- *  - Pixelify Sans (variable 400–700), Press Start 2P, VT323, JetBrains Mono (variable), Poppins 400/500/700
+ *  - Jersey 15, Press Start 2P, VT323, JetBrains Mono (variable), Poppins 400/500/700
  *  - Gulzar: subset to the wordmark glyphs only (کرو / لگاؤ)
- *  - Jersey 15: digits 0–9 only, used for numbers in pixel text
  * Anton (assets/fonts) is used only for Open Graph images (lib/og.tsx).
  *
  * Variables here are the raw families (--ff-*). The usable stacks (--font-*) are built in app/globals.css.
  */
 
-/** Pixelify Sans: display / pixel UI font. Variable font covering 500 and 700. */
-export const pixelify = localFont({
-  src: "../assets/fonts/PixelifySans-Variable-latin.woff2",
-  weight: "400 700",
-  variable: "--ff-pixelify",
-  display: "swap",
-});
-
 /**
- * Numbers: Pixelify Sans digits are hard to read (5 looks like S, 2 like 8), so digits 0–9 come from
- * Jersey 15 (4 KB digits-only subset) via unicode-range. It sits first in the pixel stack, so every
- * number in Pixelify text automatically uses it; letters stay Pixelify.
+ * Jersey 15: display / pixel UI font (headings, wordmarks, numbers). Replaced Pixelify Sans, whose
+ * c / e / g and digits were hard to read. It has a single weight, declared for 400–700 so bold text
+ * uses the real glyphs instead of a smeared synthetic bold.
  */
-export const digits = localFont({
-  src: "../assets/fonts/Jersey15-digits.woff2",
-  variable: "--ff-digits",
-  display: "swap",
+export const jersey = localFont({
+  src: "../assets/fonts/Jersey15-latin.woff2",
   weight: "400 700",
-  adjustFontFallback: false,
-  declarations: [
-    { prop: "unicode-range", value: "U+0030-0039" },
-    { prop: "size-adjust", value: "118%" },
-  ],
+  variable: "--ff-pixel",
+  display: "swap",
 });
 
 export const pressStart = localFont({
@@ -81,4 +67,4 @@ export const poppins = localFont({
   display: "swap",
 });
 
-export const fontVars = [digits, pixelify, pressStart, vt323, jetbrains, gulzar, poppins].map((f) => f.variable).join(" ");
+export const fontVars = [jersey, pressStart, vt323, jetbrains, gulzar, poppins].map((f) => f.variable).join(" ");

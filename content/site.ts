@@ -29,6 +29,23 @@ export interface Person {
   photo?: string;
 }
 
+/** A worked example question shown on a competition page. */
+export interface ExampleProblem {
+  title: string;
+  /** Where the problem comes from, e.g. a public judge. */
+  source?: string;
+  statement: string[];
+  /** Numbered conditions or rules inside the statement. */
+  conditions?: string[];
+  input: string;
+  output: string;
+  samples?: { input?: string; output: string }[];
+  note?: string;
+  /** Optional dataset (shown as a table, downloadable as CSV from /public). */
+  dataset?: { file: string; columns: string[]; rows: string[][] };
+  solutions: { lang: string; code: string }[];
+}
+
 export interface Competition {
   id: CompetitionId;
   name: string;
@@ -46,8 +63,8 @@ export interface Competition {
   prizes: { place: string; amount: string }[];
   /** Fee per team (display text). Shown with a "to confirm" tag while `feeConfirmed` is false. */
   fee: string;
-  /** Fee per team in PKR, used by the registration form (10% off with an ambassador or society code). */
-  feeAmount: number;
+  /** Fee per team in PKR: `early` until the early-bird deadline, `normal` after. Pricing rules: lib/registration.ts feeFor(). */
+  fees: { early: number; normal: number };
   feeConfirmed: boolean;
   /** Team size is not decided yet. */
   teamSize: string;
@@ -59,19 +76,26 @@ export interface Competition {
   timeline: TimelineItem[];
   judges: { label: string; count: number };
   faqs: Faq[];
+  /** What teams build / solve, shown as cards under "What is …". */
+  brief?: { title: string; lead: string; items: { title: string; text: string }[] };
+  example?: ExampleProblem;
 }
 
 const env = (v: string | undefined) => (v ?? "").trim();
 
-/** Registration payment details (participant fees only). Shown on the registration form. */
+/**
+ * Registration payment details (participant fees only). Shown on the registration form.
+ * Leave `number` empty until the payment account is confirmed: the form then says details are coming soon.
+ */
 export const payment = {
   method: "Easypaisa",
-  number: "0349 0833806",
-  accountName: "Abdul Rafay Hakeem",
-  whatsapp: "+92 349 0833806",
-  whatsappIntl: "923490833806",
-  discountPercent: 10,
-  discountNote: "10% off with a valid brand ambassador or society code (one discount per team).",
+  number: "",
+  accountName: "",
+  /** Early-bird prices apply until the end of this day (PKT); normal prices after. */
+  earlyBirdEndsISO: "2026-12-25T23:59:59+05:00",
+  earlyBirdEndsLabel: "25 December",
+  /** PKR off normal prices with a brand ambassador or society code (codes only work after early bird). */
+  codeDiscount: 500,
 };
 
 export const site = {
@@ -99,8 +123,8 @@ export const site = {
       { value: "1,500+", label: "footfall" },
     ],
     /** Registration closes at the end of this day (PKT). */
-    registrationClosesISO: "2026-12-27T23:59:59+05:00",
-    registrationClosesLabel: "27 December 2026",
+    registrationClosesISO: "2026-12-31T23:59:59+05:00",
+    registrationClosesLabel: "31 December 2026",
   },
 
   organiser: {
@@ -135,7 +159,8 @@ export const site = {
 
   keyDates: [
     { date: "2 Dec 2026", title: "Introductory session & ProCUP 2027 reveal", detail: "C-Block Auditorium, MAJU" },
-    { date: "27 Dec 2026", title: "Registrations close", detail: "All competitions" },
+    { date: "25 Dec 2026", title: "Early bird ends", detail: "Early-bird prices until 25 December" },
+    { date: "31 Dec 2026", title: "Registrations close", detail: "All competitions" },
     { date: "1–2 Jan 2027", title: "ProCUP 2027", detail: "MAJU Campus, Karachi" },
   ],
 
@@ -178,6 +203,7 @@ export const site = {
       tagline: "Two days. One real problem. Ship a working AI product.",
       summary: "Teams build a complete, working AI product on a real industry problem statement over two days.",
       description: [
+        "Build an AI-powered product that uses agentic workflows to solve real-world business problems.",
         "Build Karo is ProCUP's AI hackathon. On Day 1 you get a real problem statement from industry. By the end of Day 2 you demo a complete, working AI product to the judges.",
         "Sponsors can set their own problem track, so the problems are real and the people judging them care about the answer.",
       ],
@@ -188,8 +214,8 @@ export const site = {
         { place: "2nd", amount: "60,000" },
         { place: "3rd", amount: "30,000" },
       ],
-      fee: "PKR 3,000 per team",
-      feeAmount: 3000,
+      fee: "PKR 3,000 per team early bird (till 25 Dec) · PKR 3,500 after",
+      fees: { early: 3000, normal: 3500 },
       feeConfirmed: true,
       teamSize: "2–3 members",
       day: "Day 1 – Day 2",
@@ -225,6 +251,36 @@ export const site = {
         { q: "Can we start before the event?", a: "No. Problem statements are revealed on Day 1 and all building happens on site." },
         { q: "Do we stay overnight?", a: "No. Both days run 8 AM – 6 PM with no overnight stay." },
       ],
+      brief: {
+        title: "What you could build",
+        lead: "Build an AI-powered product that uses agentic workflows to solve real-world business problems. Your solution could be:",
+        items: [
+          {
+            title: "AI-Powered Web Applications",
+            text: "Platforms where AI agents handle multi-step tasks such as processing customer requests, retrieving information, and coordinating business operations.",
+          },
+          {
+            title: "Business Management Systems",
+            text: "Intelligent systems where agents monitor inventory, analyse business activity, identify issues, and initiate appropriate actions.",
+          },
+          {
+            title: "AI Agents & Assistants",
+            text: "Autonomous or human-supervised agents that understand objectives, plan tasks, use tools, and execute multi-step workflows.",
+          },
+          {
+            title: "Workflow Automation Tools",
+            text: "Agent-driven systems that process invoices, schedule appointments, manage applications, and coordinate repetitive business operations.",
+          },
+          {
+            title: "Data-Driven Applications",
+            text: "Intelligent applications where agents analyse datasets, identify patterns, generate recommendations, and trigger relevant business actions.",
+          },
+          {
+            title: "Custom Business Solutions",
+            text: "Any web, mobile, desktop, or software product that combines AI agents, tools, APIs, databases, and automation to solve a genuine business problem.",
+          },
+        ],
+      },
     },
     {
       id: "logic-lagao",
@@ -236,6 +292,7 @@ export const site = {
       tagline: "Speed. Accuracy. Depth. The clock does not wait.",
       summary: "A timed algorithmic contest under standard competition rules: speed, accuracy and problem-solving depth.",
       description: [
+        "Put your problem-solving skills to the test. Tackle algorithmic challenges, write efficient code, and solve problems under time constraints. Think logically, optimise your solutions, and compete against other programmers.",
         "Logic Lagao is ProCUP's competitive programming contest. A timed problem set under standard competition rules, ranked on problems solved and time taken.",
         "Expect everything from warm-ups to problems that need real algorithmic depth. Fast fingers help; clear thinking wins.",
       ],
@@ -246,8 +303,8 @@ export const site = {
         { place: "2nd", amount: "50,000" },
         { place: "3rd", amount: "25,000" },
       ],
-      fee: "PKR 2,500 per team",
-      feeAmount: 2500,
+      fee: "PKR 2,500 per team early bird (till 25 Dec) · PKR 3,000 after",
+      fees: { early: 2500, normal: 3000 },
       feeConfirmed: true,
       teamSize: "2–3 members",
       day: "Day 2 · Sat 2 Jan",
@@ -282,6 +339,62 @@ export const site = {
         { q: "Can we bring printed notes?", a: "This will be confirmed in the rulebook before registrations close." },
         { q: "Is it individual or team?", a: "Teams of 2–3 members." },
       ],
+      example: {
+        title: "Watermelon",
+        source: "Codeforces 4A",
+        statement: [
+          "One hot summer day Pete and his friend Billy decided to buy a watermelon. They chose the biggest and the ripest one, in their opinion. After that the watermelon was weighed, and the scales showed w kilos. They rushed home, dying of thirst, and decided to divide the berry, however they faced a hard problem.",
+          "Pete and Billy are great fans of even numbers, that's why they want to divide the watermelon in such a way that each of the two parts weighs even number of kilos, at the same time it is not obligatory that the parts are equal. The boys are extremely tired and want to start their meal as soon as possible, that's why you should help them and find out, if they can divide the watermelon in the way they want. For sure, each of them should get a part of positive weight.",
+        ],
+        input: "The first (and the only) input line contains integer number w (1 ≤ w ≤ 100) — the weight of the watermelon bought by the boys.",
+        output: "Print YES, if the boys can divide the watermelon into two parts, each of them weighing even number of kilos; and NO in the opposite case.",
+        samples: [{ input: "8", output: "YES" }],
+        note: "For example, the boys can divide the watermelon into two parts of 2 and 6 kilos respectively (another variant — two parts of 4 and 4 kilos).",
+        solutions: [
+          {
+            lang: "C++",
+            code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int w;
+    cin >> w;
+
+    if (w > 2 && w % 2 == 0)
+        cout << "YES";
+    else
+        cout << "NO";
+
+    return 0;
+}`,
+          },
+          {
+            lang: "Java",
+            code: `import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int w = sc.nextInt();
+
+        if (w > 2 && w % 2 == 0)
+            System.out.println("YES");
+        else
+            System.out.println("NO");
+    }
+}`,
+          },
+          {
+            lang: "Python",
+            code: `w = int(input())
+
+if w > 2 and w % 2 == 0:
+    print("YES")
+else:
+    print("NO")`,
+          },
+        ],
+      },
     },
     {
       id: "finovate",
@@ -294,6 +407,7 @@ export const site = {
       summary:
         "Teams design and build a fintech solution (payments, saving, lending, financial inclusion) on a brief from a fintech or banking partner, judged by industry leaders.",
       description: [
+        "Step into the world of financial technology. Analyse financial datasets, identify suspicious transaction patterns, make data-driven decisions, and develop solutions to real-world banking and financial challenges.",
         "Finovate is ProCUP's fintech module. Teams get a brief from a fintech or banking partner and design and build a solution: payments, saving, lending or financial inclusion.",
         "Your work is judged by industry leaders who build financial products for a living.",
       ],
@@ -304,8 +418,8 @@ export const site = {
         { place: "2nd", amount: "40,000" },
         { place: "3rd", amount: "20,000" },
       ],
-      fee: "PKR 2,000 per team",
-      feeAmount: 2000,
+      fee: "PKR 2,000 per team early bird (till 25 Dec) · PKR 2,500 after",
+      fees: { early: 2000, normal: 2500 },
       feeConfirmed: true,
       teamSize: "2–3 members",
       day: "Day 1 · Fri 1 Jan",
@@ -340,6 +454,66 @@ export const site = {
         { q: "Will we get API access?", a: "Where the partner provides a sandbox, details will be shared with registered teams." },
         { q: "Is design judged too?", a: "Yes. Judges look at the problem, the product, the experience and the pitch." },
       ],
+      example: {
+        title: "Meridian Bank: Merchant Risk Screening",
+        statement: [
+          "Meridian Bank has detected unusual activity across several merchant accounts. You are given a transaction dataset containing the merchant, beneficiary, transaction amount, and status for each payment.",
+          "Your task is to identify beneficiaries that may require further investigation. A beneficiary must satisfy BOTH of the following conditions:",
+        ],
+        conditions: ["The beneficiary received 3 or more transactions.", "The total value of those transactions is at least PKR 80,000."],
+        input:
+          "The file meridian_bank_transactions.csv contains the transaction records. Each row represents one transaction. The amount_pkr column contains the transaction value in Pakistani rupees. Read the file, calculate the transaction count and total amount for each beneficiary, and print the IDs of all beneficiaries that meet both conditions in alphabetical order.",
+        output: "Print each qualifying beneficiary_id on a separate line. If no beneficiary qualifies, print NO RISK FOUND.",
+        samples: [{ output: "BEN-104\nBEN-415" }],
+        dataset: {
+          file: "/samples/meridian_bank_transactions.csv",
+          columns: ["transaction_id", "timestamp", "merchant", "beneficiary_id", "amount_pkr", "status"],
+          rows: [
+            ["TXN001", "11/1/2026 9:10", "Northstar Supplies", "BEN-104", "42000", "APPROVED"],
+            ["TXN002", "11/1/2026 9:35", "Crescent Mart", "BEN-208", "18000", "APPROVED"],
+            ["TXN003", "11/1/2026 10:05", "Northstar Supplies", "BEN-104", "35000", "APPROVED"],
+            ["TXN004", "11/1/2026 10:40", "Urban Foods", "BEN-311", "12500", "REVIEW"],
+            ["TXN005", "11/1/2026 11:15", "Northstar Supplies", "BEN-104", "28000", "APPROVED"],
+            ["TXN006", "11/1/2026 11:50", "Crescent Mart", "BEN-208", "22000", "APPROVED"],
+            ["TXN007", "11/1/2026 12:20", "BluePeak Traders", "BEN-415", "51000", "APPROVED"],
+            ["TXN008", "11/1/2026 13:05", "Urban Foods", "BEN-311", "16000", "REVIEW"],
+            ["TXN009", "11/1/2026 13:45", "Crescent Mart", "BEN-208", "19000", "APPROVED"],
+            ["TXN010", "11/1/2026 14:10", "BluePeak Traders", "BEN-415", "47000", "APPROVED"],
+            ["TXN011", "11/1/2026 14:55", "Northstar Supplies", "BEN-104", "12000", "APPROVED"],
+            ["TXN012", "11/1/2026 15:30", "BluePeak Traders", "BEN-415", "9000", "APPROVED"],
+          ],
+        },
+        solutions: [
+          {
+            lang: "Python",
+            code: `import pandas as pd
+
+# Load the transaction dataset
+df = pd.read_csv("meridian_bank_transactions.csv")
+
+# Calculate transaction count and total amount per beneficiary
+summary = df.groupby("beneficiary_id").agg(
+    transaction_count=("transaction_id", "count"),
+    total_amount=("amount_pkr", "sum")
+).reset_index()
+
+# Flag beneficiaries meeting BOTH risk conditions
+flagged = summary[
+    (summary["transaction_count"] >= 3) &
+    (summary["total_amount"] >= 80000)
+]
+
+# Display flagged beneficiary IDs in alphabetical order
+result = sorted(flagged["beneficiary_id"].tolist())
+
+if result:
+    for beneficiary in result:
+        print(beneficiary)
+else:
+    print("NO RISK FOUND")`,
+          },
+        ],
+      },
     },
   ] satisfies Competition[],
 
@@ -358,21 +532,23 @@ export const site = {
     { q: "What do I need to bring?", a: "A CNIC or B-Form plus a student ID, your laptop and charger." },
     { q: "I'm under 18. Can I join?", a: "Yes, with guardian consent. Under-18s leave by 6 PM unless a guardian attends." },
     { q: "Is there an overnight stay?", a: "No. Both days run 8 AM – 6 PM." },
-    { q: "When do registrations close?", a: "27 December 2026. Each competition page has its own registration form." },
+    { q: "When do registrations close?", a: "31 December 2026. Early-bird prices run until 25 December. Each competition page has its own registration form." },
     { q: "Can I enter more than one competition?", a: "This will be confirmed in the rulebooks. Watch each competition page for updates." },
     { q: "How big is the prize pool?", a: "UP TO PKR 500,000 across Build Karo, Logic Lagao and Finovate." },
   ] satisfies Faq[],
 
   team: [
-    { name: "Ms. Aiman Fatima", role: "Faculty Advisor" },
-    { name: "Maaz", role: "Chairperson" },
-    { name: "Areeba Kalwar", role: "ProCUP Lead" },
-    { name: "Wasam Haider", role: "ProCUP Co-Lead" },
-    { name: "Abdul Rafay Hakeem", role: "PR/GR & Sponsorships Lead" },
-    { name: "Arham", role: "Marketing Lead" },
-    { name: "Danish", role: "Event Management Lead" },
-    { name: "Bisma", role: "Operations Lead" },
-    { name: "Tooba", role: "Creatives Lead" },
+    { name: "Ms. Aiman Fatima", role: "Faculty Advisor", photo: "aiman-fatima.jpg" },
+    { name: "Wassam Haider", role: "Convener & Chairperson · Founding Member", photo: "wassam-haider.jpg" },
+    { name: "Areeba Kalwar", role: "Director General", photo: "areeba-kalwar.jpg" },
+    { name: "Abdul Rafay Hakeem", role: "Co-Director General, Lead Sponsorships & Partnerships", photo: "abdul-rafay-hakeem.jpg" },
+    { name: "Lucky Kumar", role: "Secretary General", photo: "lucky-kumar.jpg" },
+    { name: "Maaz Mashhood", role: "Head of Competitions · Founding Member", photo: "maaz-mashhood.jpg" },
+    { name: "Arham Rashid", role: "Head of Awareness · Founding Member", photo: "arham-rashid.jpg" },
+    { name: "Bisma Shaikh", role: "Head of Operations & Logistics", photo: "bisma-shaikh.jpg" },
+    { name: "Ali Danish", role: "Head of Event Management & Security", photo: "ali-danish.jpg" },
+    { name: "Syeda Toobah Haider Zaidi", role: "Head of Creatives & Design", photo: "syeda-toobah-haider-zaidi.jpg" },
+    { name: "Waleed", role: "Head of Vendors & Guest Relations", photo: "waleed.jpg" },
   ] satisfies Person[],
 
   teknoFestTeam: [
@@ -413,7 +589,7 @@ export const site = {
     /** Optional: embed a Microsoft/Google form instead of the built-in application form. */
     formUrl: "",
     perks: [
-      { title: "Your own ambassador code", text: "Teams who register with your code get 10% off their registration fee (one discount per team)." },
+      { title: "Your own ambassador code", text: "From 26 December, teams who register with your code get PKR 500 off the normal registration fee (one discount per team)." },
       { title: "Certificate of recognition", text: "An official ProCUP 2027 ambassador certificate from MAJU CodeCraft." },
       { title: "Shout-outs", text: "Featured on ProCUP and MAJU CodeCraft channels as your campus ambassador." },
       { title: "Inside access", text: "Work with the organising team, meet mentors and see how a 1,500+ person event comes together." },
@@ -433,8 +609,8 @@ export const site = {
     faqs: [
       { q: "Who can apply?", a: "Any student or learner in Pakistan. College students come first, then university students and self-taught learners." },
       { q: "What happens after I apply?", a: "The ProCUP team reviews applications and contacts you by email or WhatsApp with your code and creatives." },
-      { q: "How does the code work?", a: "Teams enter your code in the registration form. Each team can use one discount (ambassador or society code)." },
-      { q: "When do applications close?", a: `Apply as early as you can. Registrations for the competitions close on 27 December 2026.` },
+      { q: "How does the code work?", a: "Teams enter your code in the registration form. Codes take PKR 500 off normal prices, which start on 26 December after early bird ends. Each team can use one discount (ambassador or society code)." },
+      { q: "When do applications close?", a: `Apply as early as you can. Registrations for the competitions close on 31 December 2026.` },
     ],
   },
 
@@ -471,7 +647,7 @@ export const site = {
     email: "CodeCraft.Society@jinnah.edu",
     partnerships: {
       name: "Abdul Rafay Hakeem",
-      role: "PR/GR & Sponsorships Lead",
+      role: "Co-Director General, Lead Sponsorships & Partnerships",
       phone: "+92 349 0833806",
       tel: "+923490833806",
     },

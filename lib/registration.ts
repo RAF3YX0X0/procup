@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { payment, type Competition, type CompetitionId } from "@/content/site";
+import { isEarlyBird } from "@/lib/dates";
 
 export const institutionTypes = ["College", "University", "Self-taught / other"] as const;
 export const heardFromOptions = ["Instagram", "LinkedIn", "Outreach drive at my college", "Brand ambassador", "A society", "A friend", "Tekno Fest", "Other"] as const;
@@ -13,6 +14,11 @@ export const aiLevels = ["Beginner", "Intermediate", "Advanced"] as const;
 export const languages = ["C++", "Java", "Python"] as const;
 export const fintechAreas = ["Payments", "Saving", "Lending", "Financial inclusion", "Islamic fintech"] as const;
 export const skills = ["Development", "Design", "Business"] as const;
+
+/** Largest accepted screenshot data URL (~900 KB of base64, about 670 KB of JPEG). */
+export const SCREENSHOT_MAX_CHARS = 900_000;
+
+export const CODES_EARLY_BIRD_MESSAGE = `Discounts for societies and brand ambassadors apply on normal prices, after early bird ends on ${payment.earlyBirdEndsLabel}.`;
 
 const req = (msg: string, max = 120) => z.string().trim().min(1, msg).max(max);
 const opt = (max = 300) => z.string().trim().max(max).optional().or(z.literal(""));
@@ -34,6 +40,7 @@ export const registrationSchema = z
     competition: z.enum(["build-karo", "logic-lagao", "finovate"]),
     teamName: z.string().trim().min(2, "Enter your team name").max(80),
     institutionType: z.enum(institutionTypes, { errorMap: () => ({ message: choose }) }),
+    maju: z.boolean().optional(),
     institutionName: req("Enter your college or university", 150),
     city: req("Enter your city", 80),
 
@@ -66,7 +73,12 @@ export const registrationSchema = z
     payerMobile: z.string().trim().regex(phoneRe, "Enter the mobile number"),
     amountPaid: z.coerce.number({ invalid_type_error: "Enter the amount in PKR" }).int("Whole rupees only").positive("Enter the amount in PKR").max(100000),
     paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the payment date"),
-    screenshotSent: z.literal(true, { errorMap: () => ({ message: "Please confirm" }) }),
+    /** Payment screenshot, compressed in the browser to a JPEG data URL (components/forms/compressImage.ts). */
+    screenshot: z
+      .string({ required_error: "Attach the payment screenshot" })
+      .min(1, "Attach the payment screenshot")
+      .max(SCREENSHOT_MAX_CHARS, "That image is too large. Please try a smaller screenshot")
+      .refine((v) => !v || v.startsWith("data:image/jpeg;base64,"), "Attach the payment screenshot"),
 
     under18: z.enum(yesNo, { errorMap: () => ({ message: choose }) }),
     confirm: z.literal(true, { errorMap: () => ({ message: "Please confirm to register" }) }),
@@ -89,7 +101,11 @@ export function crossFieldIssues(d: Partial<RegistrationInput>): { path: (string
     const r = memberSchema.safeParse(d.member3 ?? {});
     if (!r.success) for (const i of r.error.issues) out.push({ path: ["member3", ...i.path], message: i.message });
   }
-  if (d.ambassadorCode?.trim() && d.societyCode?.trim()) {
+  const amb = d.ambassadorCode?.trim();
+  const soc = d.societyCode?.trim();
+  if ((amb || soc) && isEarlyBird()) {
+    out.push({ path: [amb ? "ambassadorCode" : "societyCode"], message: CODES_EARLY_BIRD_MESSAGE });
+  } else if (amb && soc) {
     out.push({ path: ["societyCode"], message: "One discount per team: use an ambassador code or a society code, not both" });
   }
   const need = (cond: unknown, path: string, message = choose) => {
@@ -109,9 +125,18 @@ export function crossFieldIssues(d: Partial<RegistrationInput>): { path: (string
   return out;
 }
 
-/** Fee owed: the competition fee, minus 10% when a code is used. */
-export function expectedFee(c: Pick<Competition, "feeAmount">, hasCode: boolean) {
-  return hasCode ? Math.round(c.feeAmount * (1 - payment.discountPercent / 100)) : c.feeAmount;
+/**
+ * Fee owed per team:
+ *  - MAJU teams: the early-bird price until registrations close
+ *  - until the early-bird deadline: the early-bird price (codes don't apply)
+ *  - after: the normal price, minus payment.codeDiscount with an ambassador or society code
+ * Never below the early-bird price.
+ */
+export function feeFor(c: Pick<Competition, "fees">, opts: { maju?: boolean; hasCode?: boolean; now?: number } = {}) {
+  const now = opts.now ?? Date.now();
+  if (opts.maju || isEarlyBird(now)) return c.fees.early;
+  const price = opts.hasCode ? c.fees.normal - payment.codeDiscount : c.fees.normal;
+  return Math.max(c.fees.early, price);
 }
 
 /** Short, readable reference (no 0/O/1/I), e.g. BK-7F3KQ. */
@@ -131,10 +156,10 @@ export function stepFields(id: CompetitionId): { title: string; fields: string[]
         ? ["language", "handles", "pastContests", "heardFrom"]
         : ["fintechAreas", "skills", "laptops", "heardFrom"];
   return [
-    { title: "Team", fields: ["teamName", "institutionType", "institutionName", "city"] },
+    { title: "Team", fields: ["teamName", "maju", "institutionType", "institutionName", "city"] },
     { title: "Members", fields: ["member1", "member2", "hasThird", "member3"] },
     { title: "Your team", fields: about },
-    { title: "Payment", fields: ["ambassadorCode", "societyCode", "referredBy", "tid", "payerName", "payerMobile", "amountPaid", "paymentDate", "screenshotSent"] },
+    { title: "Payment", fields: ["ambassadorCode", "societyCode", "referredBy", "tid", "payerName", "payerMobile", "amountPaid", "paymentDate", "screenshot"] },
     { title: "Confirm", fields: ["under18", "confirm"] },
   ];
 }

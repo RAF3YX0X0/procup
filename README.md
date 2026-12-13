@@ -24,7 +24,7 @@ Production check:
 npm run build && npm run start
 ```
 
-Without `RESEND_API_KEY`, form submissions in **dev** are logged to the terminal and show the success state. In **production** they show a message asking people to email `CodeCraft.Society@jinnah.edu` instead.
+Without Supabase / SMTP env vars, form submissions in **dev** are logged to the terminal and show the success state. In **production** they show a message asking people to email `CodeCraft.Society@jinnah.edu` instead.
 
 ---
 
@@ -48,13 +48,35 @@ Everything is in **`content/site.ts`**:
 
 **Team photos:** drop a square JPG (600×600+) into `public/team/` named `firstname-lastname.jpg` (e.g. `areeba-kalwar.jpg`; titles like "Ms." are ignored). The About page picks it up on the next build; until then a generated pixel avatar is shown. You can also set `photo: "file.jpg"` on a person.
 
-**Registration & all forms → Google Sheet:** registration is the site's own stepped form (questions mirror the original Microsoft Forms; edit them in `lib/registration.ts` and `components/forms/RegistrationForm.tsx`). Fees come from `feeAmount` in `content/site.ts`; payment details from `payment`. Every form (registrations, ambassadors, sponsor, contact, notify-me) saves a row to a Google Sheet, one tab per form. **Setup:** [`integrations/google-sheets/README.md`](integrations/google-sheets/README.md).
+**Supabase (registrations + payment screenshots):** team registrations are saved to Supabase, and the payment screenshot each team attaches (compressed in the browser to ~450 KB) goes to the private Storage bucket `payment-screenshots` as `<competition>/<ref>.jpg`. Setup: create a Supabase project, open **SQL Editor**, paste and run [`supabase/schema.sql`](supabase/schema.sql), then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API) in `.env.local` / Vercel.
 
-After **27 Dec 2026** (PKT) the registration form switches to "Registrations closed" automatically, and the API stops accepting registrations.
+**Pricing** (`fees` per competition and `payment` in `content/site.ts`, rules in `feeFor()` in `lib/registration.ts`):
 
-**Brand Ambassadors (`/ambassadors`):** copy, perks, steps and FAQs are in `ambassadors` in `content/site.ts`. Applications use the built-in form (emailed via Resend like the sponsor form). Applications also go to the **Brand ambassadors** tab of the sheet. To use a Microsoft/Google form instead, set `ambassadors.formUrl` to its embed link.
+| | Until 25 Dec (early bird) | From 26 Dec | With ambassador / society code (from 26 Dec) |
+|---|---|---|---|
+| Build Karo | 3,000 | 3,500 | 3,000 |
+| Logic Lagao | 2,500 | 3,000 | 2,500 |
+| Finovate | 2,000 | 2,500 | 2,000 |
 
-**Numbers:** digits in the pixel font come from Jersey 15 (`assets/fonts/Jersey15-digits.woff2`) because Pixelify Sans digits are hard to read; this is automatic for all text set in Pixelify.
+Codes are refused during early bird ("discounts apply on normal prices"). Teams that tick the **MAJU** box pay the early-bird price until registrations close on 31 Dec (not advertised on the form). No price ever goes below early bird. The payment account is set in `payment.number` / `payment.accountName`; while empty, the form says details are coming soon.
+
+**Email (Microsoft 365 SMTP):** the site sends from `CodeCraft.Society@jinnah.edu`: a "registration confirmed" email to each team (lead + members copied) and the sponsor / ambassador / contact forms straight to the inbox. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (see `.env.example`). Resend is an optional backup.
+
+- **Team caps:** Build Karo 50, Finovate 50, Logic Lagao 65, set in the `competition_caps` table and enforced by a database trigger, so two teams can't both take the last spot. Change a cap by editing that table. Teams with status `Rejected` don't count, so rejecting a fake or duplicate registration frees its spot.
+- Brand ambassador and sponsorship forms are emailed, not stored in Supabase.
+- When a competition is full, its registration section shows "Registrations full" and the API refuses new teams. The form also shows how many spots are left.
+- A transaction ID can only be used once.
+- Review entries in the Supabase **Table Editor**: `registrations` (set `status` to `Confirmed` or `Rejected` after checking payment), `ambassador_applications`, `sponsor_enquiries`.
+- If Supabase can't be reached, the registration (with its screenshot) is emailed to CodeCraft.Society@jinnah.edu so nothing is lost; those rows aren't counted towards the cap, so add them to Supabase by hand.
+- Registrations are viewed in the separate read-only CRM site (`procup-crm` repo), which reads the same Supabase project.
+
+**Registration form:** the site's own stepped form (questions mirror the original Microsoft Forms; edit them in `lib/registration.ts` and `components/forms/RegistrationForm.tsx`). Fees come from `fees` in `content/site.ts`; payment details from `payment`. Registrations go to Supabase; ambassador, sponsor, contact and notify-me forms are emailed to CodeCraft.Society@jinnah.edu.
+
+After **31 Dec 2026** (PKT) the registration form switches to "Registrations closed" automatically, and the API stops accepting registrations.
+
+**Brand Ambassadors (`/ambassadors`):** copy, perks, steps and FAQs are in `ambassadors` in `content/site.ts`. Applications use the built-in form (emailed to CodeCraft.Society@jinnah.edu like the sponsor form). To use a Microsoft/Google form instead, set `ambassadors.formUrl` to its embed link.
+
+**Pixel font:** Jersey 15 (`assets/fonts/Jersey15-latin.woff2`) for headings, wordmarks and numbers. It replaced Pixelify Sans, whose c / e / g and digits were hard to read.
 
 **Brand rules to keep in mind** (from `CLAUDE.md` §1): no money talk except prizes and fees; "open to all students and learners across Pakistan, colleges first"; final competition names only; prize pools always via the `<Prize>` component (small "UP TO"); email exactly `CodeCraft.Society@jinnah.edu`; no Tekno Fest on `/gg-night`; marks in `public/brand/` are never edited.
 
@@ -82,8 +104,8 @@ app/
   gg-night/             coming-soon world (no Tekno Fest)
   register/ ambassadors/ about/ sponsor/ contact/
   not-found.tsx         "You fell into the void"
-  api/enquiry/route.ts  sponsor / contact / ambassador / notify → Google Sheet + Resend
-  api/register/route.ts team registrations → Google Sheet (email fallback)
+  api/enquiry/route.ts  sponsor / contact / ambassador / notify → email (SMTP, Resend backup)
+  api/register/route.ts team registrations → Supabase (email fallback) + confirmation email
   */opengraph-image.tsx per-page OG images (next/og, Anton + unaltered brand marks)
   sitemap.ts robots.ts
 components/
@@ -133,8 +155,9 @@ Honeypot field and a per-IP rate limit of 5 submissions per 10 minutes. The limi
 
 ## Before launch
 
-- [ ] Google Sheet connected (`GOOGLE_SHEETS_WEBHOOK_URL`, `GOOGLE_SHEETS_SECRET`)
-- [ ] `RESEND_API_KEY` + verified sender domain
+- [ ] Supabase schema run (`supabase/schema.sql`), `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` set
+- [ ] Payment account in `payment.number` / `payment.accountName` (`content/site.ts`)
+- [ ] SMTP for CodeCraft.Society@jinnah.edu (`SMTP_*`, Authenticated SMTP enabled by MAJU IT)
 - [ ] Rulebooks (replace rule summaries) and judges
 - [ ] Team photos in `public/team/`; Tekno Fest team names and roles
 - [ ] Confirmed sponsor logos in `public/partners/` (ProCUP 2027 partners only)

@@ -15,8 +15,8 @@
   --color-procup-orange: #ff6b1a;
   --color-procup-gold: #ffc233;
 
-  /* Font stacks. --ff-* are the raw next/font families (lib/fonts.ts). Digits come from Jersey 15. */
-  --font-pixel: var(--ff-digits), var(--ff-pixelify), ui-monospace, monospace;
+  /* Font stacks. --ff-* are the raw next/font families (lib/fonts.ts). Pixel font: Jersey 15. */
+  --font-pixel: var(--ff-pixel), ui-monospace, monospace;
   --font-press: var(--ff-press), ui-monospace, monospace;
   --font-vt: var(--ff-vt), ui-monospace, monospace;
   --font-mono: var(--ff-mono), ui-monospace, monospace;
@@ -26,7 +26,7 @@
 
 /* Same stacks as plain custom properties for hand-written CSS below. */
 html {
-  --font-pixel: var(--ff-digits), var(--ff-pixelify), ui-monospace, monospace;
+  --font-pixel: var(--ff-pixel), ui-monospace, monospace;
   --font-press: var(--ff-press), ui-monospace, monospace;
   --font-vt: var(--ff-vt), ui-monospace, monospace;
   --font-mono: var(--ff-mono), ui-monospace, monospace;

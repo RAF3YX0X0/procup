@@ -1,15 +1,44 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
-import { registrationSchema, expectedFee, makeRef, type RegistrationInput } from "@/lib/registration";
-import { appendRow, sheetsConfigured, type Row } from "@/lib/sheets";
+import { registrationSchema, feeFor, makeRef, type RegistrationInput } from "@/lib/registration";
+type Row = Record<string, string | number | boolean | null | undefined>;
 import { rateLimit } from "@/lib/rateLimit";
-import { isRegistrationOpen } from "@/lib/dates";
-import { getCompetition, payment, site } from "@/content/site";
+import { isEarlyBird, isRegistrationOpen } from "@/lib/dates";
+import { getCompetition, site, type Competition, type CompetitionId } from "@/content/site";
+import {
+  CompetitionFullError,
+  DuplicateTidError,
+  getCapacity,
+  insertRow,
+  removeScreenshot,
+  supabaseConfigured,
+  uploadScreenshot,
+} from "@/lib/supabase";
+import { esc, mailConfigured, sendMail, tableHtml } from "@/lib/mail";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-/** One row per team, in the column order the sheet will use. */
-function toRow(d: RegistrationInput, ref: string, expected: number): Row {
+const competitionIds: CompetitionId[] = ["build-karo", "logic-lagao", "finovate"];
+const pkr = (n: number) => `PKR ${n.toLocaleString("en-US")}`;
+
+function members(d: RegistrationInput) {
+  return [d.member1, d.member2, ...(d.hasThird === "Yes" ? [d.member3] : [])].map((m, i) => ({
+    name: m.name,
+    email: m.email,
+    whatsapp: m.whatsapp,
+    year: m.year,
+    institution: (i > 0 && m.institution) || d.institutionName,
+  }));
+}
+
+/** Decodes the compressed JPEG data URL from the form; null if it isn't a real JPEG. */
+function decodeScreenshot(dataUrl: string): Buffer | null {
+  const buf = Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64");
+  return buf.length > 100 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff ? buf : null;
+}
+
+/** One row per team, as label/value pairs for the backup email. */
+function toRow(d: RegistrationInput, ref: string, expected: number, screenshot: string): Row {
   const m = (n: 1 | 2 | 3) => {
     const x = n === 1 ? d.member1 : n === 2 ? d.member2 : d.member3;
     const on = n < 3 || d.hasThird === "Yes";
@@ -32,6 +61,7 @@ function toRow(d: RegistrationInput, ref: string, expected: number): Row {
     Ref: ref,
     Status: "Pending verification",
     "Team name": d.teamName,
+    MAJU: d.maju ? "Yes" : "No",
     "Institution type": d.institutionType,
     Institution: d.institutionName,
     City: d.city,
@@ -51,10 +81,108 @@ function toRow(d: RegistrationInput, ref: string, expected: number): Row {
     "Expected amount (PKR)": expected,
     "Amount matches": d.amountPaid === expected ? "Yes" : "CHECK",
     "Payment date": d.paymentDate,
-    "Screenshot sent on WhatsApp": "Yes",
+    "Payment screenshot": screenshot,
     "Any member under 18": d.under18,
     "Agreed to rules & ID check": "Yes",
   };
+}
+
+/** Database row for the registrations table (supabase/schema.sql). */
+function toDbRow(d: RegistrationInput, ref: string, expected: number, screenshotPath: string | null) {
+  const team = members(d);
+  const details =
+    d.competition === "build-karo"
+      ? { aiLevel: d.aiLevel, techStack: d.techStack, links: d.links, laptops: d.laptops }
+      : d.competition === "logic-lagao"
+        ? { language: d.language, handles: d.handles, pastContests: d.pastContests }
+        : { fintechAreas: d.fintechAreas, skills: d.skills, laptops: d.laptops };
+  return {
+    ref,
+    competition: d.competition,
+    team_name: d.teamName,
+    institution_type: d.institutionType,
+    institution: d.institutionName,
+    city: d.city,
+    team_size: team.length,
+    lead_name: d.member1.name,
+    lead_email: d.member1.email,
+    lead_whatsapp: d.member1.whatsapp,
+    members: team,
+    ambassador_code: d.ambassadorCode || null,
+    society_code: d.societyCode || null,
+    referred_by: d.referredBy || null,
+    heard_from: d.heardFrom,
+    details,
+    tid: d.tid,
+    payer_name: d.payerName,
+    payer_mobile: d.payerMobile,
+    amount_paid: d.amountPaid,
+    expected_amount: expected,
+    payment_date: d.paymentDate,
+    any_member_under18: d.under18 === "Yes",
+    maju: Boolean(d.maju),
+    screenshot_path: screenshotPath,
+  };
+}
+
+/** "Registration confirmed" email to the team, sent from the society mailbox. */
+async function sendConfirmation(d: RegistrationInput, c: Competition, ref: string) {
+  const team = members(d);
+  const subject = `ProCUP 2027 · Your ${c.name} registration is confirmed (${ref})`;
+  const rows: [string, string][] = [
+    ["Reference", ref],
+    ["Competition", `${c.name} (${c.type})`],
+    ["Team", d.teamName],
+    ["Members", team.map((m) => m.name).join(", ")],
+    ["Amount paid", pkr(d.amountPaid)],
+    ["When", `${site.event.datesLabel}, ${site.event.hours}`],
+    ["Where", site.event.venueFull],
+  ];
+  const bring = `Every member must bring a CNIC or B-Form and a student ID${c.id === "logic-lagao" ? "" : ", plus a laptop and charger"}.`;
+  const minors = d.under18 === "Yes" ? " Members under 18 need a signed guardian consent form at check-in and leave by 6 PM unless a guardian attends." : "";
+  const intro = `<p>Hi ${esc(d.member1.name.split(" ")[0])},</p>
+<p>We have confirmed your registration for <strong>${esc(c.name)}</strong> at ProCUP 2027. Keep your reference number handy for check-in.</p>`;
+  const outro = `<p>${esc(bring + minors)}</p><p>Questions? Just reply to this email.</p><p>See you on the day,<br>MAJU CodeCraft × Tekno Fest</p>`;
+  const text = [
+    `Hi ${d.member1.name.split(" ")[0]},`,
+    "",
+    `We have confirmed your registration for ${c.name} at ProCUP 2027. Keep your reference number handy for check-in.`,
+    "",
+    ...rows.map(([k, v]) => `${k}: ${v}`),
+    "",
+    bring + minors,
+    "Questions? Just reply to this email.",
+    "",
+    "See you on the day,",
+    "MAJU CodeCraft × Tekno Fest",
+  ].join("\n");
+  const others = team.slice(1).map((m) => m.email).filter((e): e is string => Boolean(e) && e!.toLowerCase() !== d.member1.email.toLowerCase());
+  await sendMail({
+    to: d.member1.email,
+    cc: others,
+    replyTo: site.email,
+    subject,
+    text,
+    html: tableHtml(`${c.name} registration confirmed`, rows, intro, "MAJU CodeCraft · " + site.email).replace("</table>", `</table>${outro}`),
+  });
+}
+
+/** GET /api/register?competition=build-karo → spots left, so the form can show "full" before anyone fills it in. */
+export async function GET(req: Request) {
+  const id = new URL(req.url).searchParams.get("competition") as CompetitionId | null;
+  if (!id || !competitionIds.includes(id)) return NextResponse.json({ ok: false, error: "Unknown competition." }, { status: 400 });
+  if (!supabaseConfigured()) return NextResponse.json({ ok: true, known: false }, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const cap = await getCapacity(id);
+    if (!cap) return NextResponse.json({ ok: true, known: false });
+    return NextResponse.json(
+      { ok: true, known: true, max: cap.max_teams, taken: cap.taken, remaining: cap.remaining, full: cap.remaining <= 0 },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (e) {
+    console.error("[register] capacity read failed", e);
+    return NextResponse.json({ ok: true, known: false });
+  }
 }
 
 export async function POST(req: Request) {
@@ -82,49 +210,75 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Please check the form.", issues: parsed.error.flatten().fieldErrors }, { status: 400 });
   }
   const d = parsed.data;
-  const c = getCompetition(d.competition);
-  const expected = expectedFee(c, Boolean(d.ambassadorCode || d.societyCode));
-  const ref = makeRef(d.competition);
-  const row = toRow(d, ref, expected);
+  const shot = decodeScreenshot(d.screenshot);
+  if (!shot) return NextResponse.json({ ok: false, error: "The payment screenshot couldn't be read. Please attach it again.", issues: { screenshot: ["Attach it again"] } }, { status: 400 });
 
-  // 1) Google Sheet (primary record)
-  if (sheetsConfigured()) {
+  const c = getCompetition(d.competition);
+  const hasCode = Boolean(d.ambassadorCode || d.societyCode) && !isEarlyBird();
+  const expected = feeFor(c, { maju: d.maju, hasCode });
+  const ref = makeRef(d.competition);
+  const shotFile = `${d.competition}/${ref}.jpg`;
+  let saved = false;
+
+  // 1) Supabase (primary record; the database enforces the team cap). Screenshot first, then the row.
+  if (supabaseConfigured()) {
+    let uploaded = false;
     try {
-      await appendRow(c.name, row);
-      return NextResponse.json({ ok: true, ref, expected });
+      await uploadScreenshot(shotFile, shot);
+      uploaded = true;
+      await insertRow("registrations", toDbRow(d, ref, expected, shotFile));
+      saved = true;
     } catch (e) {
-      console.error("[register] sheet append failed", e);
-      // fall through to email so the registration isn't lost
+      if (uploaded) await removeScreenshot(shotFile);
+      if (e instanceof CompetitionFullError) {
+        return NextResponse.json(
+          { ok: false, full: true, error: `Sorry, ${c.name} is full: all ${c.teams} team spots have been taken. Questions? Email ${site.email}.` },
+          { status: 409 },
+        );
+      }
+      if (e instanceof DuplicateTidError) {
+        return NextResponse.json(
+          { ok: false, error: `This transaction ID has already been used for a registration. If that's a mistake, email ${site.email}.`, issues: { tid: ["Already used"] } },
+          { status: 409 },
+        );
+      }
+      console.error("[register] supabase save failed", e);
+      // fall through to the backup email so the registration isn't lost
     }
   }
 
-  // 2) Fallback: email the registration to the society
-  const key = process.env.RESEND_API_KEY;
-  if (key) {
+  const inDb = saved;
+  const row = toRow(d, ref, expected, inDb ? `payment-screenshots/${shotFile}` : "Attached to this email");
+
+  // 2) If the screenshot isn't in Supabase, email the whole registration (with the screenshot) to the society.
+  if (!inDb && mailConfigured()) {
     try {
-      const text = Object.entries(row)
-        .map(([k, v]) => `${k}: ${v ?? ""}`)
-        .join("\n");
-      const { error } = await new Resend(key).emails.send({
-        from: process.env.RESEND_FROM || "ProCUP 2027 <onboarding@resend.dev>",
-        to: [site.email],
+      const rows = Object.entries(row).map(([k, v]) => [k, String(v ?? "")] as [string, string]);
+      await sendMail({
+        to: site.email,
         replyTo: d.member1.email,
-        subject: `[ProCUP 2027] ${c.name} registration ${ref}: ${d.teamName}${sheetsConfigured() ? " (sheet append FAILED)" : ""}`,
-        text,
+        subject: `[ProCUP 2027] ${c.name} registration ${ref}: ${d.teamName}${supabaseConfigured() ? " (database save FAILED: add manually)" : ""}`,
+        text: rows.map(([k, v]) => `${k}: ${v}`).join("\n"),
+        html: tableHtml(`${c.name} registration ${ref}`, rows),
+        attachments: [{ filename: `${ref}-payment.jpg`, content: shot, contentType: "image/jpeg" }],
       });
-      if (error) throw new Error(error.message);
-      return NextResponse.json({ ok: true, ref, expected });
+      saved = true;
     } catch (e) {
       console.error("[register] email fallback failed", e);
     }
   }
 
-  if (process.env.NODE_ENV !== "production" && !sheetsConfigured()) {
-    console.info(`[register] Sheets/Resend not configured — would save to tab "${c.name}":\n`, row);
+  if (saved) {
+    if (mailConfigured()) await sendConfirmation(d, c, ref).catch((e) => console.error("[register] confirmation email failed", e));
+    return NextResponse.json({ ok: true, ref, expected });
+  }
+
+  if (process.env.NODE_ENV !== "production" && !supabaseConfigured()) {
+    console.info(`[register] Supabase not configured — would save to "${c.name}" (screenshot ${shot.length} bytes):\n`, { ...row, "Payment screenshot": `${shot.length} bytes` });
     return NextResponse.json({ ok: true, ref, expected, dev: true });
   }
   return NextResponse.json(
-    { ok: false, error: `We couldn't save your registration right now. Please try again, or WhatsApp ${payment.whatsapp}.` },
+    { ok: false, error: `We couldn't save your registration right now. Please try again, or email ${site.email}.` },
     { status: 503 },
   );
 }

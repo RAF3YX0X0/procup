@@ -74,9 +74,10 @@ function toRow(d: RegistrationInput, ref: string, expected: number, screenshot: 
     "Referred by society": d.referredBy,
     "Heard about ProCUP from": d.heardFrom,
     ...specific,
-    "Transaction ID": d.tid,
-    "Paid from (account name)": d.payerName,
-    "Paid from (mobile)": d.payerMobile,
+    "Payment method": d.maju ? "MAJU SFC challan" : "Bank transfer",
+    [d.maju ? "Challan ID" : "Transaction ID"]: d.tid,
+    "Paid from (account name)": d.maju ? "" : d.payerName,
+    "Paid from (mobile)": d.maju ? "" : d.payerMobile,
     "Amount paid (PKR)": d.amountPaid,
     "Expected amount (PKR)": expected,
     "Amount matches": d.amountPaid === expected ? "Yes" : "CHECK",
@@ -114,8 +115,9 @@ function toDbRow(d: RegistrationInput, ref: string, expected: number, screenshot
     heard_from: d.heardFrom,
     details,
     tid: d.tid,
-    payer_name: d.payerName,
-    payer_mobile: d.payerMobile,
+    // MAJU teams pay an SFC challan: there is no sending account, so record the method and the lead's number.
+    payer_name: d.maju ? "MAJU SFC challan" : d.payerName,
+    payer_mobile: d.maju ? d.member1.whatsapp : d.payerMobile,
     amount_paid: d.amountPaid,
     expected_amount: expected,
     payment_date: d.paymentDate,
@@ -135,6 +137,7 @@ async function sendConfirmation(d: RegistrationInput, c: Competition, ref: strin
     ["Team", d.teamName],
     ["Members", team.map((m) => m.name).join(", ")],
     ["Amount paid", pkr(d.amountPaid)],
+    [d.maju ? "Challan ID" : "Transaction ID", d.tid],
     ["When", `${site.event.datesLabel}, ${site.event.hours}`],
     ["Where", site.event.venueFull],
   ];
@@ -210,26 +213,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Please check the form.", issues: parsed.error.flatten().fieldErrors }, { status: 400 });
   }
   const d = parsed.data;
-  const shot = decodeScreenshot(d.screenshot);
-  if (!shot) return NextResponse.json({ ok: false, error: "The payment screenshot couldn't be read. Please attach it again.", issues: { screenshot: ["Attach it again"] } }, { status: 400 });
+  // MAJU teams pay by SFC challan and need no screenshot; everyone else must attach one.
+  const shot = d.screenshot ? decodeScreenshot(d.screenshot) : null;
+  if (!shot && !d.maju) return NextResponse.json({ ok: false, error: "The payment screenshot couldn't be read. Please attach it again.", issues: { screenshot: ["Attach it again"] } }, { status: 400 });
 
   const c = getCompetition(d.competition);
   const hasCode = Boolean(d.ambassadorCode || d.societyCode) && !isEarlyBird();
   const expected = feeFor(c, { maju: d.maju, hasCode });
   const ref = makeRef(d.competition);
-  const shotFile = `${d.competition}/${ref}.jpg`;
+  const shotFile = shot ? `${d.competition}/${ref}.jpg` : null;
   let saved = false;
 
   // 1) Supabase (primary record; the database enforces the team cap). Screenshot first, then the row.
   if (supabaseConfigured()) {
     let uploaded = false;
     try {
-      await uploadScreenshot(shotFile, shot);
-      uploaded = true;
+      if (shot && shotFile) {
+        await uploadScreenshot(shotFile, shot);
+        uploaded = true;
+      }
       await insertRow("registrations", toDbRow(d, ref, expected, shotFile));
       saved = true;
     } catch (e) {
-      if (uploaded) await removeScreenshot(shotFile);
+      if (uploaded && shotFile) await removeScreenshot(shotFile);
       if (e instanceof CompetitionFullError) {
         return NextResponse.json(
           { ok: false, full: true, error: `Sorry, ${c.name} is full: all ${c.teams} team spots have been taken. Questions? Email ${site.email}.` },
@@ -238,7 +244,7 @@ export async function POST(req: Request) {
       }
       if (e instanceof DuplicateTidError) {
         return NextResponse.json(
-          { ok: false, error: `This transaction ID has already been used for a registration. If that's a mistake, email ${site.email}.`, issues: { tid: ["Already used"] } },
+          { ok: false, error: `This ${d.maju ? "challan" : "transaction"} ID has already been used for a registration. If that's a mistake, email ${site.email}.`, issues: { tid: ["Already used"] } },
           { status: 409 },
         );
       }
@@ -248,7 +254,7 @@ export async function POST(req: Request) {
   }
 
   const inDb = saved;
-  const row = toRow(d, ref, expected, inDb ? `payment-screenshots/${shotFile}` : "Attached to this email");
+  const row = toRow(d, ref, expected, !shot ? "None (SFC challan)" : inDb ? `payment-screenshots/${shotFile}` : "Attached to this email");
 
   // 2) If the screenshot isn't in Supabase, email the whole registration (with the screenshot) to the society.
   if (!inDb && mailConfigured()) {
@@ -260,7 +266,7 @@ export async function POST(req: Request) {
         subject: `[ProCUP 2027] ${c.name} registration ${ref}: ${d.teamName}${supabaseConfigured() ? " (database save FAILED: add manually)" : ""}`,
         text: rows.map(([k, v]) => `${k}: ${v}`).join("\n"),
         html: tableHtml(`${c.name} registration ${ref}`, rows),
-        attachments: [{ filename: `${ref}-payment.jpg`, content: shot, contentType: "image/jpeg" }],
+        attachments: shot ? [{ filename: `${ref}-payment.jpg`, content: shot, contentType: "image/jpeg" }] : undefined,
       });
       saved = true;
     } catch (e) {
@@ -274,7 +280,7 @@ export async function POST(req: Request) {
   }
 
   if (process.env.NODE_ENV !== "production" && !supabaseConfigured()) {
-    console.info(`[register] Supabase not configured — would save to "${c.name}" (screenshot ${shot.length} bytes):\n`, { ...row, "Payment screenshot": `${shot.length} bytes` });
+    console.info(`[register] Supabase not configured — would save to "${c.name}" (screenshot ${shot?.length ?? 0} bytes):\n`, { ...row, "Payment screenshot": `${shot?.length ?? 0} bytes` });
     return NextResponse.json({ ok: true, ref, expected, dev: true });
   }
   return NextResponse.json(

@@ -85,12 +85,17 @@ const env = (v: string | undefined) => (v ?? "").trim();
 
 /**
  * Registration payment details (participant fees only). Shown on the registration form.
- * Leave `number` empty until the payment account is confirmed: the form then says details are coming soon.
+ * Teams outside MAJU pay by bank transfer; MAJU teams pay a challan at the Student Facilitation Centre (SFC).
  */
 export const payment = {
-  method: "Easypaisa",
-  number: "",
-  accountName: "",
+  bank: {
+    bankName: "Dubai Islamic Bank",
+    accountTitle: "Muhammad Ali Jinnah University",
+    iban: "PK77 DUIB 0000 0003 7261 1002",
+    accountNumber: "0372611002",
+  },
+  /** MAJU teams: where to get and pay the fee challan. */
+  majuChallan: { office: "Student Facilitation Centre (SFC)", short: "SFC" },
   /** Early-bird prices apply until the end of this day (PKT); normal prices after. */
   earlyBirdEndsISO: "2026-12-25T23:59:59+05:00",
   earlyBirdEndsLabel: "25 December",

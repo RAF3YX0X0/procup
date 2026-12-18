@@ -333,7 +333,7 @@ export function RegistrationForm({ c }: { c: Competition }) {
           </div>
         </div>
         <p className="mt-5 text-[var(--w-muted)]">
-          We&apos;ve received your registration and payment screenshot. A confirmation email is on its way to {v.member1.email}
+          We&apos;ve received your registration and {v.maju ? "challan details" : "payment screenshot"}. A confirmation email is on its way to {v.member1.email}
           {hasThird || v.member2.email ? " (the other members are copied in)" : ""}. Keep your reference number for check-in.
         </p>
         <p className="mt-4 text-sm text-[var(--w-muted)]">Questions: {site.email}</p>
@@ -497,29 +497,62 @@ export function RegistrationForm({ c }: { c: Competition }) {
                   <span className="ml-3 align-middle font-body text-sm font-normal text-[var(--w-muted)]">early-bird price until {payment.earlyBirdEndsLabel}</span>
                 )}
               </p>
-              <ol className="mt-3 grid list-decimal gap-1 pl-5 text-[var(--w-muted)]">
-                {payment.number ? (
+              {maju ? (
+                <ol className="mt-3 grid list-decimal gap-1 pl-5 text-[var(--w-muted)]">
                   <li>
-                    Send <strong className="text-[var(--w-text)]">{pkr(amount)}</strong> by {payment.method} to <strong className="text-[var(--w-text)]">{payment.number}</strong>
-                    {payment.accountName ? ` (${payment.accountName})` : ""}.
+                    Go to the <strong className="text-[var(--w-text)]">{payment.majuChallan.office}</strong> at MAJU and ask for a ProCUP 2027 challan of{" "}
+                    <strong className="text-[var(--w-text)]">{pkr(amount)}</strong>.
                   </li>
-                ) : (
-                  <li>Payment account details will be posted here shortly. Please check back before paying.</li>
-                )}
-                <li>Take a screenshot of the payment confirmation and attach it below.</li>
-                <li>Fill in the payment details. We&apos;ll email your team a confirmation when you submit.</li>
-              </ol>
+                  <li>Pay the challan and keep your paid copy.</li>
+                  <li>Enter the challan ID below. We&apos;ll email your team a confirmation when you submit.</li>
+                </ol>
+              ) : (
+                <ol className="mt-3 grid list-decimal gap-1 pl-5 text-[var(--w-muted)]">
+                  <li>
+                    Bank transfer
+                    <ul className="mt-1 grid list-disc gap-0.5 pl-5">
+                      <li>
+                        Bank Name: <strong className="text-[var(--w-text)]">{payment.bank.bankName}</strong>
+                      </li>
+                      <li>
+                        Bank Account Title: <strong className="text-[var(--w-text)]">{payment.bank.accountTitle}</strong>
+                      </li>
+                      <li>
+                        Bank Account (IBAN): <strong className="select-all text-[var(--w-text)]">{payment.bank.iban}</strong>
+                      </li>
+                      <li>
+                        Account Number: <strong className="select-all text-[var(--w-acc2)]">{payment.bank.accountNumber}</strong>
+                      </li>
+                    </ul>
+                  </li>
+                  <li>Take a screenshot of the payment confirmation and attach it below.</li>
+                  <li>Fill in the payment details. We&apos;ll email your team a confirmation when you submit.</li>
+                </ol>
+              )}
             </div>
 
-            <Group title="Payment details">
-              <Text label="Transaction ID (TID)" hint="Exactly as shown in the payment SMS or app" name="tid" required autoCapitalize="characters" reg={register("tid")} errors={errors} />
-              <Text label="Amount paid (PKR)" hint={`Should be ${amount}`} name="amountPaid" required type="number" inputMode="numeric" min={1} reg={register("amountPaid")} errors={errors} />
-              <Text label="Name of the account the payment was sent from" name="payerName" required reg={register("payerName")} errors={errors} />
-              <Text label="Mobile number the payment was sent from" name="payerMobile" required type="tel" inputMode="tel" placeholder="03xx xxxxxxx" reg={register("payerMobile")} errors={errors} />
-              <Text label="Date of payment" name="paymentDate" required type="date" reg={register("paymentDate")} errors={errors} />
-            </Group>
-            <input type="hidden" {...register("screenshot")} />
-            <ScreenshotField value={watch("screenshot") || ""} onChange={(v) => setValue("screenshot", v, { shouldValidate: true })} errors={errors} />
+            {maju ? (
+              <>
+                <Group title="Challan details">
+                  <Text label="Challan ID" hint={`As printed on the paid ${payment.majuChallan.short} challan`} name="tid" required autoCapitalize="characters" reg={register("tid")} errors={errors} />
+                  <Text label="Amount paid (PKR)" hint={`Should be ${amount}`} name="amountPaid" required type="number" inputMode="numeric" min={1} reg={register("amountPaid")} errors={errors} />
+                  <Text label="Date the challan was paid" name="paymentDate" required type="date" reg={register("paymentDate")} errors={errors} />
+                </Group>
+                <input type="hidden" {...register("screenshot")} />
+              </>
+            ) : (
+              <>
+                <Group title="Payment details">
+                  <Text label="Transaction ID (TID)" hint="Exactly as shown in the payment SMS or app" name="tid" required autoCapitalize="characters" reg={register("tid")} errors={errors} />
+                  <Text label="Amount paid (PKR)" hint={`Should be ${amount}`} name="amountPaid" required type="number" inputMode="numeric" min={1} reg={register("amountPaid")} errors={errors} />
+                  <Text label="Name of the account the payment was sent from" name="payerName" required reg={register("payerName")} errors={errors} />
+                  <Text label="Mobile number the payment was sent from" name="payerMobile" required type="tel" inputMode="tel" placeholder="03xx xxxxxxx" reg={register("payerMobile")} errors={errors} />
+                  <Text label="Date of payment" name="paymentDate" required type="date" reg={register("paymentDate")} errors={errors} />
+                </Group>
+                <input type="hidden" {...register("screenshot")} />
+                <ScreenshotField value={watch("screenshot") || ""} onChange={(v) => setValue("screenshot", v, { shouldValidate: true })} errors={errors} />
+              </>
+            )}
           </>
         )}
 

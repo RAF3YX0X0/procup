@@ -68,17 +68,20 @@ export const registrationSchema = z
     fintechAreas: z.array(z.enum(fintechAreas)).optional(),
     skills: z.array(z.enum(skills)).optional(),
 
+    /** Bank transaction ID, or the SFC challan ID for MAJU teams. */
     tid: z.string().trim().min(4, "Enter the transaction ID").max(60),
-    payerName: req("Enter the account name", 100),
-    payerMobile: z.string().trim().regex(phoneRe, "Enter the mobile number"),
+    // Required for bank transfers only (checked in crossFieldIssues); MAJU teams pay by SFC challan.
+    payerName: opt(100),
+    payerMobile: opt(20),
     amountPaid: z.coerce.number({ invalid_type_error: "Enter the amount in PKR" }).int("Whole rupees only").positive("Enter the amount in PKR").max(100000),
     paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the payment date"),
-    /** Payment screenshot, compressed in the browser to a JPEG data URL (components/forms/compressImage.ts). */
+    /** Payment screenshot, compressed in the browser to a JPEG data URL (components/forms/compressImage.ts). Optional for MAJU challans. */
     screenshot: z
-      .string({ required_error: "Attach the payment screenshot" })
-      .min(1, "Attach the payment screenshot")
+      .string()
       .max(SCREENSHOT_MAX_CHARS, "That image is too large. Please try a smaller screenshot")
-      .refine((v) => !v || v.startsWith("data:image/jpeg;base64,"), "Attach the payment screenshot"),
+      .refine((v) => !v || v.startsWith("data:image/jpeg;base64,"), "Attach the payment screenshot")
+      .optional()
+      .or(z.literal("")),
 
     under18: z.enum(yesNo, { errorMap: () => ({ message: choose }) }),
     confirm: z.literal(true, { errorMap: () => ({ message: "Please confirm to register" }) }),
@@ -111,6 +114,11 @@ export function crossFieldIssues(d: Partial<RegistrationInput>): { path: (string
   const need = (cond: unknown, path: string, message = choose) => {
     if (!cond) out.push({ path: [path], message });
   };
+  if (!d.maju) {
+    need(d.payerName && d.payerName.trim().length >= 1, "payerName", "Enter the account name");
+    need(d.payerMobile && phoneRe.test(d.payerMobile.trim()), "payerMobile", "Enter the mobile number");
+    need(d.screenshot, "screenshot", "Attach the payment screenshot");
+  }
   if (d.competition === "build-karo") {
     need(d.aiLevel, "aiLevel");
     need(d.techStack && d.techStack.trim().length >= 2, "techStack", "Tell us your team's tech stack");

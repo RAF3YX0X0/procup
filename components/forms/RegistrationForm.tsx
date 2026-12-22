@@ -23,11 +23,15 @@ import {
 } from "@/lib/registration";
 import { isEarlyBird } from "@/lib/dates";
 import { compressImage } from "@/components/forms/compressImage";
+import { looksLikeAmbassadorCode, normalizeCode } from "@/lib/ambassadors";
 import { payment, site, type Competition } from "@/content/site";
 
 const MAJU_NAME = "Mohammad Ali Jinnah University";
 
 const pkr = (n: number) => `PKR ${n.toLocaleString("en-US")}`;
+
+/** Result of checking an ambassador code with the server. "unknown" = couldn't check (the server checks again on submit). */
+type AmbCheck = { code: string; status: "checking" | "valid" | "invalid" | "unknown"; name?: string; institution?: string };
 
 /* ---------------- small field helpers ---------------- */
 function Err({ errors, name, id }: { errors: FieldErrors; name: string; id: string }) {
@@ -262,11 +266,42 @@ export function RegistrationForm({ c }: { c: Competition }) {
   const maju = Boolean(watch("maju"));
   const early = isEarlyBird();
   // Codes only count after early bird (during early bird the form shows an error on the code field).
-  const hasCode = !early && Boolean((watch("ambassadorCode") || "").trim() || (watch("societyCode") || "").trim());
+  const [amb, setAmb] = useState<AmbCheck | null>(null);
+  const ambCode = normalizeCode(watch("ambassadorCode"));
+  const ambOk = Boolean(ambCode) && amb?.code === ambCode && (amb.status === "valid" || amb.status === "unknown");
+  // Codes only take money off after early bird; an ambassador code before then still counts toward the ambassador.
+  const hasCode = !early && (ambOk || Boolean((watch("societyCode") || "").trim()));
   const amount = feeFor(c, { maju, hasCode });
   const codeApplied = hasCode && !maju && amount < c.fees.normal;
 
   const scrollTop = () => top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  /** Asks the server whether an ambassador code exists; returns the check result. */
+  async function checkAmbassador(raw: string): Promise<AmbCheck | null> {
+    const code = normalizeCode(raw);
+    if (!code) {
+      setAmb(null);
+      return null;
+    }
+    if (amb?.code === code && amb.status !== "checking") return amb;
+    if (!looksLikeAmbassadorCode(code)) {
+      const r: AmbCheck = { code, status: "invalid" };
+      setAmb(r);
+      return r;
+    }
+    setAmb({ code, status: "checking" });
+    let r: AmbCheck;
+    try {
+      const res = await fetch(`/api/ambassadors?code=${encodeURIComponent(code)}`);
+      const data = (await res.json()) as { valid?: boolean | null; name?: string; institution?: string };
+      r = data.valid === true ? { code, status: "valid", name: data.name, institution: data.institution } : data.valid === false ? { code, status: "invalid" } : { code, status: "unknown" };
+    } catch {
+      r = { code, status: "unknown" };
+    }
+    setAmb(r);
+    if (r.status === "invalid") setError("ambassadorCode", { type: "custom", message: "We couldn't find that ambassador code. Check it with your ambassador, or leave it empty." });
+    return r;
+  }
 
   async function next() {
     const fields = steps[step].fields;
@@ -275,6 +310,13 @@ export function RegistrationForm({ c }: { c: Competition }) {
     const extra = crossFieldIssues(getValues()).filter((i) => fields.includes(String(i.path[0])));
     for (const i of extra) setError(i.path.join(".") as keyof RegistrationInput, { type: "custom", message: i.message });
     if (!ok || extra.length) return;
+    if (fields.includes("ambassadorCode") && getValues("ambassadorCode")?.trim()) {
+      const r = await checkAmbassador(getValues("ambassadorCode") || "");
+      if (r?.status === "invalid") {
+        setError("ambassadorCode", { type: "custom", message: "We couldn't find that ambassador code. Check it with your ambassador, or leave it empty." }, { shouldFocus: true });
+        return;
+      }
+    }
     setStep((s) => Math.min(s + 1, steps.length - 1));
     scrollTop();
   }
@@ -283,8 +325,14 @@ export function RegistrationForm({ c }: { c: Competition }) {
     setStatus({ s: "sending" });
     try {
       const res = await fetch("/api/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: string; expected?: number; error?: string };
-      if (!res.ok || !data.ok || !data.ref) throw new Error(data.error || "Something went wrong. Please try again.");
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: string; expected?: number; error?: string; issues?: Record<string, string[]> };
+      if (!res.ok || !data.ok || !data.ref) {
+        // Field problems found by the server (e.g. unknown ambassador code, used transaction ID): show them on the field.
+        const fieldIssues = Object.entries(data.issues ?? {});
+        for (const [k, msgs] of fieldIssues) setError(k as keyof RegistrationInput, { type: "server", message: msgs?.[0] === "Unknown code" ? data.error : msgs?.[0] });
+        if (fieldIssues.length) onInvalid(Object.fromEntries(fieldIssues) as FieldErrors<RegistrationInput>);
+        throw new Error(data.error || "Something went wrong. Please try again.");
+      }
       setDone({ ref: data.ref, expected: data.expected ?? amount });
       setStatus({ s: "idle" });
       scrollTop();
@@ -481,7 +529,26 @@ export function RegistrationForm({ c }: { c: Competition }) {
         {step === 3 && (
           <>
             <Group title={`Referral (optional · PKR ${payment.codeDiscount} off normal prices)`}>
-              <Text label="Brand ambassador code" name="ambassadorCode" autoCapitalize="characters" reg={register("ambassadorCode")} errors={errors} />
+              <div>
+                <Text
+                  label="Brand ambassador code"
+                  name="ambassadorCode"
+                  placeholder="PC-AB-UNI-01"
+                  autoCapitalize="characters"
+                  reg={register("ambassadorCode", { onBlur: (e: ChangeEvent<HTMLInputElement>) => void checkAmbassador(e.target.value) })}
+                  errors={errors}
+                />
+                {ambCode && amb?.code === ambCode && amb.status === "checking" && <p className="mt-1.5 text-sm text-[var(--w-muted)]">Checking code…</p>}
+                {ambCode && amb?.code === ambCode && amb.status === "valid" && (
+                  <p className="mt-1.5 text-sm text-[var(--w-acc2)]">
+                    ✓ {amb.name}
+                    {amb.institution ? ` · ${amb.institution}` : ""}
+                    <span className="block text-[var(--w-muted)]">
+                      {early ? `Counts toward their ambassador ranking. The PKR ${payment.codeDiscount} discount applies to registrations after ${payment.earlyBirdEndsLabel}.` : `PKR ${payment.codeDiscount} off applied.`}
+                    </span>
+                  </p>
+                )}
+              </div>
               <Text label="Society referral code" name="societyCode" autoCapitalize="characters" reg={register("societyCode")} errors={errors} />
               <div className="sm:col-span-2">
                 <Text label="Referred by a society? Which society and institution?" hint="Optional" name="referredBy" reg={register("referredBy")} errors={errors} />

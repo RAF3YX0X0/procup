@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { payment, type Competition, type CompetitionId } from "@/content/site";
 import { isEarlyBird } from "@/lib/dates";
+import { looksLikeAmbassadorCode } from "@/lib/ambassadors";
 
 export const institutionTypes = ["College", "University", "Self-taught / other"] as const;
 export const heardFromOptions = ["Instagram", "LinkedIn", "Outreach drive at my college", "Brand ambassador", "A society", "A friend", "Tekno Fest", "Other"] as const;
@@ -18,7 +19,7 @@ export const skills = ["Development", "Design", "Business"] as const;
 /** Largest accepted screenshot data URL (~900 KB of base64, about 670 KB of JPEG). */
 export const SCREENSHOT_MAX_CHARS = 900_000;
 
-export const CODES_EARLY_BIRD_MESSAGE = `Discounts for societies and brand ambassadors apply on normal prices, after early bird ends on ${payment.earlyBirdEndsLabel}.`;
+export const CODES_EARLY_BIRD_MESSAGE = `Society codes apply on normal prices, after early bird ends on ${payment.earlyBirdEndsLabel}.`;
 
 const req = (msg: string, max = 120) => z.string().trim().min(1, msg).max(max);
 const opt = (max = 300) => z.string().trim().max(max).optional().or(z.literal(""));
@@ -104,10 +105,15 @@ export function crossFieldIssues(d: Partial<RegistrationInput>): { path: (string
     const r = memberSchema.safeParse(d.member3 ?? {});
     if (!r.success) for (const i of r.error.issues) out.push({ path: ["member3", ...i.path], message: i.message });
   }
+  // Ambassador codes are accepted any time (they count toward the ambassador's total) but only take money off
+  // after early bird. Society codes only work after early bird.
   const amb = d.ambassadorCode?.trim();
   const soc = d.societyCode?.trim();
-  if ((amb || soc) && isEarlyBird()) {
-    out.push({ path: [amb ? "ambassadorCode" : "societyCode"], message: CODES_EARLY_BIRD_MESSAGE });
+  if (amb && !looksLikeAmbassadorCode(amb)) {
+    out.push({ path: ["ambassadorCode"], message: "Ambassador codes look like PC-AB-UNI-01. Check the code with your ambassador" });
+  }
+  if (soc && isEarlyBird()) {
+    out.push({ path: ["societyCode"], message: CODES_EARLY_BIRD_MESSAGE });
   } else if (amb && soc) {
     out.push({ path: ["societyCode"], message: "One discount per team: use an ambassador code or a society code, not both" });
   }
@@ -137,7 +143,7 @@ export function crossFieldIssues(d: Partial<RegistrationInput>): { path: (string
  * Fee owed per team:
  *  - MAJU teams: the early-bird price until registrations close
  *  - until the early-bird deadline: the early-bird price (codes don't apply)
- *  - after: the normal price, minus payment.codeDiscount with an ambassador or society code
+ *  - after: the normal price, minus payment.codeDiscount with a valid ambassador code or a society code
  * Never below the early-bird price.
  */
 export function feeFor(c: Pick<Competition, "fees">, opts: { maju?: boolean; hasCode?: boolean; now?: number } = {}) {

@@ -99,7 +99,7 @@ export const payment = {
   /** Early-bird prices apply until the end of this day (PKT); normal prices after. */
   earlyBirdEndsISO: "2026-12-25T23:59:59+05:00",
   earlyBirdEndsLabel: "25 December",
-  /** PKR off normal prices with a brand ambassador or society code (codes only work after early bird). */
+  /** PKR off normal prices with a brand ambassador or society code, after early bird only. Ambassador codes still count toward the ambassador during early bird. */
   codeDiscount: 500,
 };
 
@@ -593,28 +593,42 @@ else:
       "ProCUP Brand Ambassadors are students who carry ProCUP to their own campus: telling classmates, sharing the worlds and helping teams sign up. Open to all students and learners across Pakistan, colleges first.",
     /** Optional: embed a Microsoft/Google form instead of the built-in application form. */
     formUrl: "",
+    /** Registrations (across all three competitions) an ambassador needs for the shield. Keep in sync with lib/ambassadors.ts. */
+    target: 15,
     perks: [
-      { title: "Your own ambassador code", text: "From 26 December, teams who register with your code get PKR 500 off the normal registration fee (one discount per team)." },
+      {
+        title: "Your own ambassador code",
+        text: "You get your unique code as soon as you apply. Registrations only count toward your total when the team enters your code when signing up.",
+      },
+      {
+        title: "Shield & stage recognition",
+        text: "Hit the target of 15 registrations (across any competition) and you're eligible for a shield, presented to you on stage at the closing ceremony.",
+      },
+      { title: "Top ambassador cash prize", text: "The #1 ambassador with the most registrations gets a cash prize as a token of appreciation at the closing ceremony." },
+      { title: "Event access", text: "Every ambassador is welcome to be part of the event, whatever their total." },
       { title: "Certificate of recognition", text: "An official ProCUP 2027 ambassador certificate from MAJU CodeCraft." },
       { title: "Shout-outs", text: "Featured on ProCUP and MAJU CodeCraft channels as your campus ambassador." },
-      { title: "Inside access", text: "Work with the organising team, meet mentors and see how a 1,500+ person event comes together." },
     ],
     duties: [
       "Spread the word in your college or university: classes, societies, WhatsApp groups",
       "Share ProCUP posts and reels on your socials",
-      "Help teams from your campus register for Build Karo, Logic Lagao and Finovate",
+      "Help teams from your campus register for Build Karo, Logic Lagao and Finovate, with your code",
       "Be the point of contact between your campus and the ProCUP team",
     ],
     steps: [
       { title: "Apply", text: "Fill in the short form below." },
-      { title: "Get your code", text: "We review applications and send your ambassador code and creatives." },
-      { title: "Spread the word", text: "Share ProCUP and bring teams from your campus." },
-      { title: "Level up", text: "Get your certificate and shout-out." },
+      { title: "Get your code", text: "Your ambassador code appears on screen straight away, and we email it to you." },
+      { title: "Bring 15 teams", text: "Teams enter your code when they register. Every registration counts, in any competition." },
+      { title: "Climb the ranks", text: "Watch the rankings below. 15 registrations earns a shield; the #1 ambassador wins a cash prize." },
     ],
     faqs: [
       { q: "Who can apply?", a: "Any student or learner in Pakistan. College students come first, then university students and self-taught learners." },
-      { q: "What happens after I apply?", a: "The ProCUP team reviews applications and contacts you by email or WhatsApp with your code and creatives." },
-      { q: "How does the code work?", a: "Teams enter your code in the registration form. Codes take PKR 500 off normal prices, which start on 26 December after early bird ends. Each team can use one discount (ambassador or society code)." },
+      { q: "What happens after I apply?", a: "Your ambassador code appears on screen and is emailed to you. The ProCUP team will also reach out by email or WhatsApp with creatives." },
+      {
+        q: "How does the code work?",
+        a: "Teams enter your code in the registration form. Every registration with your code counts toward your total, in any competition. Until early bird ends on 25 December teams pay the early-bird price; from 26 December your code takes PKR 500 off each team's registration (one discount per team).",
+      },
+      { q: "What counts as a registration?", a: "Any team that registers with your code. Teams rejected during payment verification don't count." },
       { q: "When do applications close?", a: `Apply as early as you can. Registrations for the competitions close on 31 December 2026.` },
     ],
   },

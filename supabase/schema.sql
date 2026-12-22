@@ -6,8 +6,10 @@
 --   registrations          team registrations (Build Karo, Logic Lagao, Finovate), capped per competition
 --   competition_caps       the team limit per competition
 --   payment-screenshots    private Storage bucket for the payment screenshots uploaded on the form
+--   ambassadors            brand ambassadors and their codes (PC-<name>-<institution>-<serial>)
+--   ambassador_leaderboard registrations per ambassador code (rankings on /ambassadors and in the CRM)
 --
--- Brand ambassador and sponsorship forms are emailed to CodeCraft.Society@jinnah.edu, not stored here.
+-- Sponsorship and contact forms are emailed to CodeCraft.Society@jinnah.edu, not stored here.
 --
 -- Only the website's server (service-role key) reads or writes these. Row Level Security is on with
 -- no policies, so the public anon key can't read or write anything.
@@ -115,6 +117,90 @@ select c.competition,
  group by c.competition, c.max_teams;
 
 -- ---------------------------------------------------------------------------
+-- Brand ambassadors
+-- Codes: PC-<name initials>-<institution initials>-<serial>, e.g. PC-DR-MUET-01. The serial is global
+-- (01, 02, 03 … across all ambassadors) and handed out by create_ambassador(), never reused.
+-- Teams type the code in the registration form; registrations.ambassador_code stores it uppercased.
+-- ---------------------------------------------------------------------------
+create table if not exists public.ambassadors (
+  id           bigint generated always as identity primary key,
+  created_at   timestamptz not null default now(),
+  serial       int  not null unique,
+  code         text not null unique,
+  status       text not null default 'Active' check (status in ('Active', 'Inactive')),
+  name         text not null,
+  email        text,
+  phone        text,
+  institution  text not null,
+  city         text,
+  level        text,
+  year         text,
+  social       text,
+  why          text,
+  notes        text                     -- internal (CRM)
+);
+create unique index if not exists ambassadors_email_key on public.ambassadors (lower(btrim(email))) where email is not null;
+create index if not exists registrations_ambassador_code_idx on public.registrations (ambassador_code);
+
+-- First ambassadors (added by hand before the website form assigned codes).
+insert into public.ambassadors (serial, code, name, institution) values
+  (1, 'PC-DR-MUET-01', 'Devraj Raisal',     'MUET SZAB Khairpur'),
+  (2, 'PC-MU-IOBM-02', 'Muhammad Usaid',    'Institute of Business Management'),
+  (3, 'PC-AAS-KU-03',  'Aisha A. Siddiqui', 'Karachi University'),
+  (4, 'PC-Q-KU-04',    'Qurratulain',       'University of Karachi'),
+  (5, 'PC-FRK-KU-05',  'Fatima Raza Khan',  'University of Karachi (UBIT)')
+on conflict do nothing;
+
+-- Adds an ambassador with the next serial and returns the row. If that email already has a code,
+-- returns the existing ambassador instead (applying twice never creates a second code).
+create or replace function public.create_ambassador(
+  p_name text, p_email text, p_phone text, p_institution text, p_city text, p_level text,
+  p_year text, p_social text, p_why text, p_name_initials text, p_institution_initials text
+) returns public.ambassadors
+language plpgsql as $$
+declare
+  existing public.ambassadors;
+  created  public.ambassadors;
+  n        int;
+begin
+  perform pg_advisory_xact_lock(hashtext('procup-ambassador-serial'));
+
+  if nullif(btrim(p_email), '') is not null then
+    select * into existing from public.ambassadors where lower(btrim(email)) = lower(btrim(p_email)) limit 1;
+    if found then
+      return existing;
+    end if;
+  end if;
+
+  select coalesce(max(serial), 0) + 1 into n from public.ambassadors;
+  insert into public.ambassadors (serial, code, name, email, phone, institution, city, level, year, social, why)
+  values (
+    n,
+    format('PC-%s-%s-%s', upper(p_name_initials), upper(p_institution_initials), lpad(n::text, greatest(2, length(n::text)), '0')),
+    btrim(p_name), nullif(btrim(p_email), ''), p_phone, btrim(p_institution), p_city, p_level, p_year, p_social, p_why
+  )
+  returning * into created;
+  return created;
+end $$;
+
+-- Registrations per ambassador. Pending and confirmed teams count; rejected teams don't.
+create or replace view public.ambassador_leaderboard
+with (security_invoker = true) as
+select a.id,
+       a.code,
+       a.name,
+       a.institution,
+       a.email,
+       a.status,
+       count(r.id) filter (where r.status <> 'Rejected')::int  as registrations,
+       count(r.id) filter (where r.status = 'Confirmed')::int  as confirmed,
+       count(r.id) filter (where r.status = 'Pending verification')::int as pending,
+       max(r.created_at) filter (where r.status <> 'Rejected') as last_registration_at
+  from public.ambassadors a
+  left join public.registrations r on upper(btrim(r.ambassador_code)) = a.code
+ group by a.id;
+
+-- ---------------------------------------------------------------------------
 -- Payment screenshots (private bucket, JPEG only, 2 MB max; the site compresses to ~450 KB)
 -- View them in the dashboard: Storage → payment-screenshots → <competition>/<ref>.jpg
 -- ---------------------------------------------------------------------------
@@ -127,4 +213,7 @@ on conflict (id) do update set public = false, file_size_limit = excluded.file_s
 -- ---------------------------------------------------------------------------
 alter table public.competition_caps        enable row level security;
 alter table public.registrations           enable row level security;
+alter table public.ambassadors             enable row level security;
 revoke all on public.competition_capacity from anon, authenticated;
+revoke all on public.ambassador_leaderboard from anon, authenticated;
+revoke execute on function public.create_ambassador(text, text, text, text, text, text, text, text, text, text, text) from public, anon, authenticated;

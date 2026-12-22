@@ -8,7 +8,23 @@ import { ProCupWordmark } from "@/components/brand/Wordmarks";
 import { PressureBar } from "@/components/brand/PressureBar";
 import { LazyAmbassadorForm } from "@/components/forms/LazyAmbassadorForm";
 import { FormEmbed } from "@/components/competition/FormEmbed";
+import { Leaderboard } from "@/components/ambassadors/Leaderboard";
 import { site } from "@/content/site";
+import { rankEntries, type LeaderboardEntry } from "@/lib/ambassadors";
+import { getAmbassadorCounts, supabaseConfigured } from "@/lib/supabase";
+
+/** Rankings refresh at most once a minute. */
+export const revalidate = 60;
+
+async function loadRankings(): Promise<LeaderboardEntry[]> {
+  if (!supabaseConfigured()) return [];
+  try {
+    return rankEntries(await getAmbassadorCounts());
+  } catch (e) {
+    console.error("[ambassadors] rankings failed", e);
+    return [];
+  }
+}
 
 export const metadata: Metadata = {
   title: "Brand Ambassadors",
@@ -44,7 +60,7 @@ function AmbassadorBadge() {
             <div>
               <p className="font-pixel text-xl font-bold leading-tight">Your name</p>
               <p className="text-sm text-[var(--w-muted)]">Your college</p>
-              <p className="mt-2 inline-block bg-black/40 px-2 py-1 font-press text-[9px] tracking-widest text-[var(--w-acc)]">CODE: YOURCODE</p>
+              <p className="mt-2 inline-block bg-black/40 px-2 py-1 font-press text-[9px] tracking-widest text-[var(--w-acc)]">CODE: PC-AB-UNI-01</p>
             </div>
           </div>
         </div>
@@ -54,8 +70,9 @@ function AmbassadorBadge() {
   );
 }
 
-export default function AmbassadorsPage() {
+export default async function AmbassadorsPage() {
   const a = site.ambassadors;
+  const rankings = await loadRankings();
   const formUrl: string = a.formUrl;
   const embed = formUrl ? { name: "Brand Ambassador", url: formUrl, world: "obsidian" as const, mark: "/brand/procup-trophy.svg" } : null;
 
@@ -76,8 +93,8 @@ export default function AmbassadorsPage() {
               <a href="#apply" className="btn btn-primary">
                 Apply now
               </a>
-              <a href="#perks" className="btn btn-ghost">
-                See the perks
+              <a href="#rankings" className="btn btn-ghost">
+                See the rankings
               </a>
             </div>
           </div>
@@ -99,7 +116,7 @@ export default function AmbassadorsPage() {
       <Divider />
 
       <Section id="perks" eyebrow="Perks" title="What you unlock">
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {a.perks.map((p, i) => (
             <li key={p.title} className="panel pixel-corners p-6">
               <PressureBar blocks={i + 3} className="h-3 w-24" />
@@ -122,6 +139,17 @@ export default function AmbassadorsPage() {
             </li>
           ))}
         </ol>
+      </Section>
+
+      <Divider />
+
+      <Section
+        id="rankings"
+        eyebrow="Rankings"
+        title="Ambassador leaderboard"
+        lead={`Registrations with each ambassador's code, across Build Karo, Logic Lagao and Finovate. ${a.target} registrations unlocks a shield; the #1 ambassador wins a cash prize. Updates every minute.`}
+      >
+        <Leaderboard entries={rankings} target={a.target} />
       </Section>
 
       <Divider />

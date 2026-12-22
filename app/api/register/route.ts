@@ -7,6 +7,7 @@ import { getCompetition, site, type Competition, type CompetitionId } from "@/co
 import {
   CompetitionFullError,
   DuplicateTidError,
+  findAmbassador,
   getCapacity,
   insertRow,
   removeScreenshot,
@@ -14,6 +15,7 @@ import {
   uploadScreenshot,
 } from "@/lib/supabase";
 import { esc, mailConfigured, sendMail, tableHtml } from "@/lib/mail";
+import { normalizeCode } from "@/lib/ambassadors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,7 +40,7 @@ function decodeScreenshot(dataUrl: string): Buffer | null {
 }
 
 /** One row per team, as label/value pairs for the backup email. */
-function toRow(d: RegistrationInput, ref: string, expected: number, screenshot: string): Row {
+function toRow(d: RegistrationInput, ref: string, expected: number, screenshot: string, ambassadorName?: string): Row {
   const m = (n: 1 | 2 | 3) => {
     const x = n === 1 ? d.member1 : n === 2 ? d.member2 : d.member3;
     const on = n < 3 || d.hasThird === "Yes";
@@ -69,7 +71,7 @@ function toRow(d: RegistrationInput, ref: string, expected: number, screenshot: 
     ...m(1),
     ...m(2),
     ...m(3),
-    "Ambassador code": d.ambassadorCode,
+    "Ambassador code": d.ambassadorCode ? `${d.ambassadorCode}${ambassadorName ? ` (${ambassadorName})` : ""}` : "",
     "Society code": d.societyCode,
     "Referred by society": d.referredBy,
     "Heard about ProCUP from": d.heardFrom,
@@ -217,6 +219,26 @@ export async function POST(req: Request) {
   const shot = d.screenshot ? decodeScreenshot(d.screenshot) : null;
   if (!shot && !d.maju) return NextResponse.json({ ok: false, error: "The payment screenshot couldn't be read. Please attach it again.", issues: { screenshot: ["Attach it again"] } }, { status: 400 });
 
+  // Ambassador code: must belong to an active ambassador. Counts toward their total any time;
+  // takes PKR off only after early bird (feeFor).
+  d.ambassadorCode = normalizeCode(d.ambassadorCode) || undefined;
+  let ambassadorName: string | undefined;
+  if (d.ambassadorCode && supabaseConfigured()) {
+    try {
+      const a = await findAmbassador(d.ambassadorCode);
+      if (!a) {
+        return NextResponse.json(
+          { ok: false, error: "That ambassador code isn't valid. Check it with your ambassador, or leave it empty.", issues: { ambassadorCode: ["Unknown code"] } },
+          { status: 400 },
+        );
+      }
+      ambassadorName = a.name;
+    } catch (e) {
+      // Don't block a paying team if the lookup fails: keep the code, the team can be checked in the CRM.
+      console.error("[register] ambassador lookup failed", e);
+    }
+  }
+
   const c = getCompetition(d.competition);
   const hasCode = Boolean(d.ambassadorCode || d.societyCode) && !isEarlyBird();
   const expected = feeFor(c, { maju: d.maju, hasCode });
@@ -254,7 +276,7 @@ export async function POST(req: Request) {
   }
 
   const inDb = saved;
-  const row = toRow(d, ref, expected, !shot ? "None (SFC challan)" : inDb ? `payment-screenshots/${shotFile}` : "Attached to this email");
+  const row = toRow(d, ref, expected, !shot ? "None (SFC challan)" : inDb ? `payment-screenshots/${shotFile}` : "Attached to this email", ambassadorName);
 
   // 2) If the screenshot isn't in Supabase, email the whole registration (with the screenshot) to the society.
   if (!inDb && mailConfigured()) {

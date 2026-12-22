@@ -68,3 +68,58 @@ export async function getCapacity(competition: CompetitionId): Promise<Capacity 
   check(error, "read capacity");
   return (data as Capacity | null) ?? null;
 }
+
+/* ---------- Brand ambassadors (supabase/schema.sql → ambassadors, ambassador_leaderboard) ---------- */
+
+export type Ambassador = { code: string; name: string; institution: string; email: string | null };
+
+/** An active ambassador by code (already normalised), or null if there is none. */
+export async function findAmbassador(code: string): Promise<Ambassador | null> {
+  const { data, error } = await supabase().from("ambassadors").select("code, name, institution, email").eq("code", code).eq("status", "Active").maybeSingle();
+  check(error, "find ambassador");
+  return (data as Ambassador | null) ?? null;
+}
+
+export type NewAmbassador = {
+  name: string;
+  email: string;
+  phone: string;
+  institution: string;
+  city: string;
+  level: string;
+  year?: string;
+  social?: string;
+  why: string;
+  nameInitials: string;
+  institutionInitials: string;
+};
+
+/** Adds an ambassador with the next code, or returns the existing one for that email (with existed: true). */
+export async function createAmbassador(a: NewAmbassador): Promise<Ambassador & { existed: boolean }> {
+  const { data, error } = await supabase().rpc("create_ambassador", {
+    p_name: a.name,
+    p_email: a.email,
+    p_phone: a.phone,
+    p_institution: a.institution,
+    p_city: a.city,
+    p_level: a.level,
+    p_year: a.year || null,
+    p_social: a.social || null,
+    p_why: a.why,
+    p_name_initials: a.nameInitials,
+    p_institution_initials: a.institutionInitials,
+  });
+  check(error, "create ambassador");
+  const row = data as (Ambassador & { created_at: string }) | null;
+  if (!row?.code) throw new Error("[supabase] create ambassador: no row returned");
+  // A brand-new row was created within the last minute; an older one means this email already had a code.
+  const existed = Date.now() - new Date(row.created_at).getTime() > 60_000;
+  return { code: row.code, name: row.name, institution: row.institution, email: row.email, existed };
+}
+
+/** Active ambassadors with their registration counts (rejected teams excluded). */
+export async function getAmbassadorCounts(): Promise<{ name: string; institution: string; registrations: number }[]> {
+  const { data, error } = await supabase().from("ambassador_leaderboard").select("name, institution, registrations").eq("status", "Active");
+  check(error, "read ambassador leaderboard");
+  return (data as { name: string; institution: string; registrations: number }[] | null) ?? [];
+}

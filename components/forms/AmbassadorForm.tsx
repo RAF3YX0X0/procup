@@ -21,19 +21,31 @@ export function AmbassadorForm() {
     defaultValues: { kind: "ambassador", name: "", email: "", phone: "", institution: "", city: "", year: "", social: "", why: "", website: "" },
   });
 
-  if (state.status === "sent")
+  if (state.status === "sent") {
+    const code = typeof state.data?.code === "string" ? state.data.code : "";
     return (
       <Success
-        title="Application sent"
+        title={code ? "You're an ambassador!" : "Application sent"}
         onReset={() => {
           resetForm();
           reset();
         }}
         resetLabel="Submit another application"
       >
-        Thanks for stepping up! The ProCUP team will contact you from {site.email} or WhatsApp with next steps.
+        {code ? (
+          <>
+            <p>{state.data?.existed ? "You already have a code. Here it is again:" : "Your ambassador code is:"}</p>
+            <p className="my-3 inline-block select-all border-2 border-[var(--w-acc)] bg-black/40 px-4 py-2 font-pixel text-3xl font-bold tracking-wider text-[var(--w-acc)]">{code}</p>
+            <p>
+              Share it with teams from your campus: registrations only count toward your total when the team enters your code. We&apos;ve also emailed it to you from {site.email}.
+            </p>
+          </>
+        ) : (
+          <>Thanks for stepping up! The ProCUP team will send your ambassador code from {site.email} or WhatsApp.</>
+        )}
       </Success>
     );
+  }
 
   const f = (name: keyof AmbassadorInput) => ({
     id: `${id}-${name}`,

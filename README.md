@@ -52,7 +52,7 @@ Everything is in **`content/site.ts`**:
 
 **Pricing** (`fees` per competition and `payment` in `content/site.ts`, rules in `feeFor()` in `lib/registration.ts`):
 
-| | Until 25 Dec (early bird) | From 26 Dec | With ambassador / society code (from 26 Dec) |
+| | Until 27 Dec (early bird) | From 28 Dec | With ambassador / society code (from 28 Dec) |
 |---|---|---|---|
 | Build Karo | 3,000 | 3,500 | 3,000 |
 | Logic Lagao | 2,500 | 3,000 | 2,500 |

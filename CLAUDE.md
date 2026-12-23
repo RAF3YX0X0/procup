@@ -33,7 +33,7 @@ Read this file at the start of every session. It is the single source of truth f
 | Prize pool | UP TO PKR 500,000 |
 | Scale | Up to 165 teams · ~500 participants · 1,500+ footfall |
 | Who can join | All students and learners across Pakistan; colleges first, then university students and self-taught learners |
-| Early bird ends | **25 December 2026** |
+| Early bird ends | **27 December 2026** |
 | Registrations close | **31 December 2026** |
 
 **Eligibility notes (FAQ):** bring a CNIC or B-Form plus a student ID. Under-18s need guardian consent and leave by 6 PM unless a guardian attends.
@@ -47,7 +47,7 @@ Read this file at the start of every session. It is the single source of truth f
 | **Finovate** | Fintech Module. Teams design and build a fintech solution (payments, saving, lending, financial inclusion) on a brief from a fintech or banking partner, judged by industry leaders. | 50 | UP TO PKR 140,000 | 80K / 40K / 20K | PKR 2,000 / 2,500 |
 | **GG Night** | Social Night: concert, closing ceremony and awards, Saturday 2 January evening. | — | — | — | Passes (later) |
 
-\* Teams of 2–3 members for every competition. Early-bird prices until 25 Dec, normal prices from 26 Dec. Brand ambassador codes (format `PC-<name initials>-<institution initials>-<serial>`, e.g. PC-DR-MUET-01, assigned automatically when someone applies on /ambassadors) are accepted any time and always count toward the ambassador's ranking, but only take PKR 500 off the normal price after early bird. Society codes work only after early bird. One discount per team. Ambassador target: 15 registrations for a shield; #1 ambassador gets a cash prize (no amount on the site). MAJU teams pay the early-bird price until registrations close (applied automatically, not advertised). No price goes below early bird. Payment account TBC (never Abdul Rafay Hakeem's personal number); the payment screenshot is uploaded on the registration form. Teams get a confirmation email from CodeCraft.Society@jinnah.edu.
+\* Teams of 2–3 members for every competition. Early-bird prices until 27 Dec, normal prices from 28 Dec. Brand ambassador codes (format `PC-<name initials>-<institution initials>-<serial>`, e.g. PC-DR-MUET-01, assigned automatically when someone applies on /ambassadors) are accepted any time and always count toward the ambassador's ranking, but only take PKR 500 off the normal price after early bird. Society codes work only after early bird. One discount per team. Ambassador target: 15 registrations for a shield; #1 ambassador gets a cash prize (no amount on the site). MAJU teams pay the early-bird price until registrations close (applied automatically, not advertised). No price goes below early bird. Payment account TBC (never Abdul Rafay Hakeem's personal number); the payment screenshot is uploaded on the registration form. Teams get a confirmation email from CodeCraft.Society@jinnah.edu.
 
 ### Two-day outline
 
@@ -59,7 +59,7 @@ Read this file at the start of every session. It is the single source of truth f
 | Date | Milestone |
 |---|---|
 | 2 Dec 2026 | Introductory session and ProCUP 2027 reveal (C-Block Auditorium) |
-| 25 Dec 2026 | Early bird ends |
+| 27 Dec 2026 | Early bird ends |
 | 31 Dec 2026 | Registrations close |
 | 1–2 Jan 2027 | ProCUP 2027 |
 

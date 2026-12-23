@@ -97,8 +97,8 @@ export const payment = {
   /** MAJU teams: where to get and pay the fee challan. */
   majuChallan: { office: "Student Facilitation Centre (SFC)", short: "SFC" },
   /** Early-bird prices apply until the end of this day (PKT); normal prices after. */
-  earlyBirdEndsISO: "2026-12-25T23:59:59+05:00",
-  earlyBirdEndsLabel: "25 December",
+  earlyBirdEndsISO: "2026-12-27T23:59:59+05:00",
+  earlyBirdEndsLabel: "27 December",
   /** PKR off normal prices with a brand ambassador or society code, after early bird only. Ambassador codes still count toward the ambassador during early bird. */
   codeDiscount: 500,
 };
@@ -164,7 +164,7 @@ export const site = {
 
   keyDates: [
     { date: "2 Dec 2026", title: "Introductory session & ProCUP 2027 reveal", detail: "C-Block Auditorium, MAJU" },
-    { date: "25 Dec 2026", title: "Early bird ends", detail: "Early-bird prices until 25 December" },
+    { date: "27 Dec 2026", title: "Early bird ends", detail: "Early-bird prices until 27 December" },
     { date: "31 Dec 2026", title: "Registrations close", detail: "All competitions" },
     { date: "1–2 Jan 2027", title: "ProCUP 2027", detail: "MAJU Campus, Karachi" },
   ],
@@ -219,7 +219,7 @@ export const site = {
         { place: "2nd", amount: "60,000" },
         { place: "3rd", amount: "30,000" },
       ],
-      fee: "PKR 3,000 per team early bird (till 25 Dec) · PKR 3,500 after",
+      fee: "PKR 3,000 per team early bird (till 27 Dec) · PKR 3,500 after",
       fees: { early: 3000, normal: 3500 },
       feeConfirmed: true,
       teamSize: "2–3 members",
@@ -308,7 +308,7 @@ export const site = {
         { place: "2nd", amount: "50,000" },
         { place: "3rd", amount: "25,000" },
       ],
-      fee: "PKR 2,500 per team early bird (till 25 Dec) · PKR 3,000 after",
+      fee: "PKR 2,500 per team early bird (till 27 Dec) · PKR 3,000 after",
       fees: { early: 2500, normal: 3000 },
       feeConfirmed: true,
       teamSize: "2–3 members",
@@ -423,7 +423,7 @@ else:
         { place: "2nd", amount: "40,000" },
         { place: "3rd", amount: "20,000" },
       ],
-      fee: "PKR 2,000 per team early bird (till 25 Dec) · PKR 2,500 after",
+      fee: "PKR 2,000 per team early bird (till 27 Dec) · PKR 2,500 after",
       fees: { early: 2000, normal: 2500 },
       feeConfirmed: true,
       teamSize: "2–3 members",
@@ -537,7 +537,7 @@ else:
     { q: "What do I need to bring?", a: "A CNIC or B-Form plus a student ID, your laptop and charger." },
     { q: "I'm under 18. Can I join?", a: "Yes, with guardian consent. Under-18s leave by 6 PM unless a guardian attends." },
     { q: "Is there an overnight stay?", a: "No. Both days run 8 AM – 6 PM." },
-    { q: "When do registrations close?", a: "31 December 2026. Early-bird prices run until 25 December. Each competition page has its own registration form." },
+    { q: "When do registrations close?", a: "31 December 2026. Early-bird prices run until 27 December. Each competition page has its own registration form." },
     { q: "Can I enter more than one competition?", a: "This will be confirmed in the rulebooks. Watch each competition page for updates." },
     { q: "How big is the prize pool?", a: "UP TO PKR 500,000 across Build Karo, Logic Lagao and Finovate." },
   ] satisfies Faq[],
@@ -626,7 +626,7 @@ else:
       { q: "What happens after I apply?", a: "Your ambassador code appears on screen and is emailed to you. The ProCUP team will also reach out by email or WhatsApp with creatives." },
       {
         q: "How does the code work?",
-        a: "Teams enter your code in the registration form. Every registration with your code counts toward your total, in any competition. Until early bird ends on 25 December teams pay the early-bird price; from 26 December your code takes PKR 500 off each team's registration (one discount per team).",
+        a: "Teams enter your code in the registration form. Every registration with your code counts toward your total, in any competition. Until early bird ends on 27 December teams pay the early-bird price; from 28 December your code takes PKR 500 off each team's registration (one discount per team).",
       },
       { q: "What counts as a registration?", a: "Any team that registers with your code. Teams rejected during payment verification don't count." },
       { q: "When do applications close?", a: `Apply as early as you can. Registrations for the competitions close on 31 December 2026.` },

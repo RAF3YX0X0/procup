@@ -60,7 +60,7 @@ Ambassador codes are accepted any time and always count toward the ambassador's 
 
 **Email (Microsoft 365 SMTP):** the site sends from `CodeCraft.Society@jinnah.edu`: a "registration confirmed" email to each team (lead + members copied) and the sponsor / ambassador / contact forms straight to the inbox. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (see `.env.example`). Resend is an optional backup.
 
-- **Team caps:** Build Karo 50, Logic Lagao 65, set in the `competition_caps` table and enforced by a database trigger, so two teams can't both take the last spot. Change a cap by editing that table. Teams with status `Rejected` don't count, so rejecting a fake or duplicate registration frees its spot.
+- **Team caps:** Build Karo 70, Logic Lagao 65, set in the `competition_caps` table and enforced by a database trigger, so two teams can't both take the last spot. Change a cap by editing that table. Teams with status `Rejected` don't count, so rejecting a fake or duplicate registration frees its spot.
 - Brand ambassador and sponsorship forms are emailed, not stored in Supabase.
 - When a competition is full, its registration section shows "Registrations full" and the API refuses new teams. The form also shows how many spots are left.
 - A transaction ID can only be used once.

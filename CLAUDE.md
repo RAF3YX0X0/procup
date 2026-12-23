@@ -31,7 +31,7 @@ Read this file at the start of every session. It is the single source of truth f
 | Dates | **Friday 8 – Saturday 9 January 2027**, 8 AM – 6 PM each day, no overnight stay |
 | Venue | MAJU Campus, Karachi |
 | Prize pool | UP TO PKR 500,000 |
-| Scale | Up to 115 teams · ~500 participants · 1,500+ footfall |
+| Scale | Up to 135 teams · ~500 participants · 2,000+ footfall |
 | Who can join | All students and learners across Pakistan; colleges first, then university students and self-taught learners |
 | Early bird ends | **27 December 2026** |
 | Registrations close | **7 January 2027** |
@@ -42,15 +42,15 @@ Read this file at the start of every session. It is the single source of truth f
 
 | Competition | Type | Teams | Prize pool | Prizes (1st / 2nd / 3rd) | Fee per team* (early bird / normal) |
 |---|---|---|---|---|---|
-| **Build Karo** | AI Hackathon. Teams build a complete, working AI product on a real industry problem statement over two days. Sponsors can set a problem track. | 50 | UP TO PKR 200,000 | 110K / 60K / 30K | PKR 3,000 / 3,500 |
+| **Build Karo** | AI Hackathon. Teams build a complete, working AI product on a real industry problem statement over two days. Sponsors can set a problem track. | 70 | UP TO PKR 200,000 | 110K / 60K / 30K | PKR 3,000 / 3,500 |
 | **Logic Lagao** | Competitive Programming. A timed algorithmic contest under standard competition rules: speed, accuracy and problem-solving depth. | 65 | UP TO PKR 160,000 | 85K / 50K / 25K | PKR 2,500 / 3,000 |
 
 \* Teams of 2–3 members for every competition. Early-bird prices until 27 Dec, normal prices from 28 Dec. Brand ambassador codes (format `PC-<name initials>-<institution initials>-<serial>`, e.g. PC-DR-MUET-01, assigned automatically when someone applies on /ambassadors) are accepted any time and always count toward the ambassador's ranking, but only take PKR 500 off the normal price after early bird. Society codes work only after early bird. One discount per team. Ambassador target: 15 registrations for a shield; #1 ambassador gets a cash prize (no amount on the site). MAJU teams pay the early-bird price until registrations close (applied automatically, not advertised). No price goes below early bird. Payment account TBC (never Abdul Rafay Hakeem's personal number); the payment screenshot is uploaded on the registration form. Teams get a confirmation email from CodeCraft.Society@jinnah.edu.
 
 ### Two-day outline
 
-- **Day 1 · Fri 8 Jan — Opening & build:** opening ceremony, problem statements revealed, Build Karo begins, mentor rounds, recruitment desks, food and vendor zone.
-- **Day 2 · Sat 9 Jan — Showcase & awards:** Logic Lagao contest, Build Karo project showcase and judging, closing ceremony and awards.
+- **Day 1 · Fri 8 Jan — Opening, build & contest:** opening ceremony, problem statements revealed, Build Karo begins, Logic Lagao contest, mentor rounds, recruitment desks, food and vendor zone.
+- **Day 2 · Sat 9 Jan — Showcase & awards:** Build Karo project showcase and judging, closing ceremony and awards.
 
 ### Key public dates
 
@@ -100,7 +100,7 @@ Names, roles and photos not provided yet. Build the section from the content con
 - **Co-partner:** Tekno Fest (+ Youth Intelligentsia).
 - **Sponsor slots shown as "Your logo here" until confirmed:** Title Sponsor, Co-Title Sponsor, Diamond, Platinum, Gold, Outreach Partners, Food Partners.
 - **Partnership types for the sponsor enquiry form** (no prices): Title, Co-Title, Diamond, Platinum, Gold, Problem Track Partner (Build Karo), Custom amount / package, and in-kind: Print, Food, Beverage, Tech/Cloud/AI credits, Merchandise, Media, Digital/Social media, Photography & Videography, Outreach, Hospitality & Gifting, Transport, Stationery & Certificates, Prize/Vouchers, Other.
-- **Why sponsor (copy points):** reach ~500 builders and 1,500+ visitors; recruit from top student talent; set a real problem track and see working products; brand presence across both days, including the closing ceremony and awards; content reach through society and partner channels.
+- **Why sponsor (copy points):** reach ~500 builders and 2,000+ visitors; recruit from top student talent; set a real problem track and see working products; brand presence across both days, including the closing ceremony and awards; content reach through society and partner channels.
 
 ---
 

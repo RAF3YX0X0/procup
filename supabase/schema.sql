@@ -23,7 +23,7 @@ create table if not exists public.competition_caps (
 );
 
 insert into public.competition_caps (competition, max_teams) values
-  ('build-karo', 50),   -- AI Hackathon
+  ('build-karo', 70),   -- AI Hackathon
   ('logic-lagao', 65)   -- Competitive Programming
 on conflict (competition) do update set max_teams = excluded.max_teams;
 

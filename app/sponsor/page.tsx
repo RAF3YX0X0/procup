@@ -8,7 +8,7 @@ import { site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Become a sponsor",
-  description: "Partner with ProCUP 2027: reach ~500 builders and 1,500+ visitors, recruit top student talent and set a real problem track. Send a sponsorship enquiry.",
+  description: "Partner with ProCUP 2027: reach ~500 builders and 2,000+ visitors, recruit top student talent and set a real problem track. Send a sponsorship enquiry.",
   alternates: { canonical: "/sponsor" },
   openGraph: { url: "/sponsor" },
 };

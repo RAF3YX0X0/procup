@@ -123,9 +123,9 @@ export const site = {
     venueFull: "Mohammad Ali Jinnah University (MAJU), Karachi",
     prizePool: "500,000",
     scale: [
-      { value: "115", label: "teams (up to)" },
+      { value: "135", label: "teams (up to)" },
       { value: "~500", label: "participants" },
-      { value: "1,500+", label: "footfall" },
+      { value: "2,000+", label: "footfall" },
     ],
     /** Registration closes at the end of this day (PKT). */
     registrationClosesISO: "2027-01-07T23:59:59+05:00",
@@ -173,11 +173,12 @@ export const site = {
     {
       day: "Day 1",
       date: "Fri 8 Jan",
-      title: "Opening & build",
+      title: "Opening, build & contest",
       items: [
         "Opening ceremony",
         "Problem statements revealed",
         "Build Karo begins",
+        "Logic Lagao contest",
         "Mentor rounds",
         "Recruitment desks",
         "Food & vendor zone",
@@ -188,7 +189,6 @@ export const site = {
       date: "Sat 9 Jan",
       title: "Showcase & awards",
       items: [
-        "Logic Lagao contest",
         "Build Karo project showcase",
         "Judging",
         "Closing ceremony & awards",
@@ -211,7 +211,7 @@ export const site = {
         "Build Karo is ProCUP's AI hackathon. On Day 1 you get a real problem statement from industry. By the end of Day 2 you demo a complete, working AI product to the judges.",
         "Sponsors can set their own problem track, so the problems are real and the people judging them care about the answer.",
       ],
-      teams: 50,
+      teams: 70,
       prizePool: "200,000",
       prizes: [
         { place: "1st", amount: "110,000" },
@@ -311,12 +311,12 @@ export const site = {
       fees: { early: 2500, normal: 3000 },
       feeConfirmed: true,
       teamSize: "2–3 members",
-      day: "Day 2 · Sat 9 Jan",
+      day: "Day 1 · Fri 8 Jan",
       format: [
         { label: "Format", value: "Timed algorithmic contest" },
         { label: "Rules", value: "Standard competitive programming rules" },
         { label: "Ranking", value: "Problems solved, then time and penalties" },
-        { label: "When", value: "Day 2 · Sat 9 Jan" },
+        { label: "When", value: "Day 1 · Fri 8 Jan" },
       ],
       eligibility: [
         "Open to all students and learners across Pakistan, colleges first",
@@ -332,9 +332,9 @@ export const site = {
       ],
       rulesNote: "Summary only. The full rulebook will be published here before registrations close.",
       timeline: [
-        { time: "Day 2 · Morning", title: "Check-in & practice round" },
-        { time: "Day 2 · Midday", title: "Logic Lagao contest", detail: "Timed problem set" },
-        { time: "Day 2 · Afternoon", title: "Scoreboard freeze & results" },
+        { time: "Day 1 · Morning", title: "Check-in & practice round" },
+        { time: "Day 1 · Midday", title: "Logic Lagao contest", detail: "Timed problem set" },
+        { time: "Day 1 · Afternoon", title: "Scoreboard freeze & results" },
         { time: "Day 2 · Evening", title: "Closing ceremony & awards" },
       ],
       judges: { label: "Problem setters & judges announced soon", count: 4 },
@@ -505,7 +505,7 @@ else:
 
   sponsor: {
     why: [
-      { title: "Reach builders", text: "Put your brand in front of ~500 builders and 1,500+ visitors across two days." },
+      { title: "Reach builders", text: "Put your brand in front of ~500 builders and 2,000+ visitors across two days." },
       { title: "Recruit talent", text: "Meet and hire from top student talent at the recruitment desks." },
       { title: "Set a problem track", text: "Set a real problem track for Build Karo and see working products." },
       { title: "Two full days", text: "Brand presence across both days, including the closing ceremony and awards." },

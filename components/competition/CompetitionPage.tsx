@@ -79,7 +79,7 @@ export function CompetitionPage({ c }: { c: Competition }) {
             </div>
           </div>
           <div className="flex justify-center lg:justify-end">
-            {c.world === "netherite" && <Terminal c={c} contestISO="2027-01-09T09:00:00+05:00" />}
+            {c.world === "netherite" && <Terminal c={c} contestISO="2027-01-08T09:00:00+05:00" />}
           </div>
         </div>
       </WorldHero>

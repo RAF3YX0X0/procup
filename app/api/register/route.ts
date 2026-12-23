@@ -215,9 +215,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Please check the form.", issues: parsed.error.flatten().fieldErrors }, { status: 400 });
   }
   const d = parsed.data;
-  // MAJU teams pay by SFC challan and need no screenshot; everyone else must attach one.
+  // Bank screenshot, or a photo of the paid SFC challan for MAJU teams. Required for everyone.
   const shot = d.screenshot ? decodeScreenshot(d.screenshot) : null;
-  if (!shot && !d.maju) return NextResponse.json({ ok: false, error: "The payment screenshot couldn't be read. Please attach it again.", issues: { screenshot: ["Attach it again"] } }, { status: 400 });
+  if (!shot) return NextResponse.json({ ok: false, error: `The ${d.maju ? "challan photo" : "payment screenshot"} couldn't be read. Please attach it again.`, issues: { screenshot: ["Attach it again"] } }, { status: 400 });
 
   // Ambassador code: must belong to an active ambassador. Counts toward their total any time;
   // takes PKR off only after early bird (feeFor).
@@ -276,7 +276,7 @@ export async function POST(req: Request) {
   }
 
   const inDb = saved;
-  const row = toRow(d, ref, expected, !shot ? "None (SFC challan)" : inDb ? `payment-screenshots/${shotFile}` : "Attached to this email", ambassadorName);
+  const row = toRow(d, ref, expected, inDb ? `payment-screenshots/${shotFile}` : "Attached to this email", ambassadorName);
 
   // 2) If the screenshot isn't in Supabase, email the whole registration (with the screenshot) to the society.
   if (!inDb && mailConfigured()) {
@@ -288,7 +288,7 @@ export async function POST(req: Request) {
         subject: `[ProCUP 2027] ${c.name} registration ${ref}: ${d.teamName}${supabaseConfigured() ? " (database save FAILED: add manually)" : ""}`,
         text: rows.map(([k, v]) => `${k}: ${v}`).join("\n"),
         html: tableHtml(`${c.name} registration ${ref}`, rows),
-        attachments: shot ? [{ filename: `${ref}-payment.jpg`, content: shot, contentType: "image/jpeg" }] : undefined,
+        attachments: shot ? [{ filename: `${ref}-${d.maju ? "challan" : "payment"}.jpg`, content: shot, contentType: "image/jpeg" }] : undefined,
       });
       saved = true;
     } catch (e) {

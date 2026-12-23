@@ -76,7 +76,7 @@ export const registrationSchema = z
     payerMobile: opt(20),
     amountPaid: z.coerce.number({ invalid_type_error: "Enter the amount in PKR" }).int("Whole rupees only").positive("Enter the amount in PKR").max(100000),
     paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the payment date"),
-    /** Payment screenshot, compressed in the browser to a JPEG data URL (components/forms/compressImage.ts). Optional for MAJU challans. */
+    /** Payment screenshot or paid-challan photo (MAJU), compressed in the browser to a JPEG data URL (components/forms/compressImage.ts). Required (crossFieldIssues). */
     screenshot: z
       .string()
       .max(SCREENSHOT_MAX_CHARS, "That image is too large. Please try a smaller screenshot")
@@ -123,8 +123,8 @@ export function crossFieldIssues(d: Partial<RegistrationInput>): { path: (string
   if (!d.maju) {
     need(d.payerName && d.payerName.trim().length >= 1, "payerName", "Enter the account name");
     need(d.payerMobile && phoneRe.test(d.payerMobile.trim()), "payerMobile", "Enter the mobile number");
-    need(d.screenshot, "screenshot", "Attach the payment screenshot");
   }
+  need(d.screenshot, "screenshot", d.maju ? "Attach a photo of the paid challan" : "Attach the payment screenshot");
   if (d.competition === "build-karo") {
     need(d.aiLevel, "aiLevel");
     need(d.techStack && d.techStack.trim().length >= 2, "techStack", "Tell us your team's tech stack");

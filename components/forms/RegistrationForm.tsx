@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { useForm, get, type FieldErrors, type UseFormRegisterReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -152,17 +152,50 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Payment screenshot picker: compresses in the browser, keeps a preview, stores a JPEG data URL. */
-function ScreenshotField({ value, onChange, errors }: { value: string; onChange: (dataUrl: string) => void; errors: FieldErrors }) {
+/**
+ * Payment proof picker (bank screenshot or paid SFC challan): attach a file or paste an image (Ctrl+V).
+ * Compresses in the browser, keeps a preview, stores a JPEG data URL.
+ */
+function ScreenshotField({
+  value,
+  onChange,
+  errors,
+  label = "Payment screenshot",
+  hint = "A screenshot of the payment confirmation showing the transaction ID and amount.",
+  noun = "screenshot",
+}: {
+  value: string;
+  onChange: (dataUrl: string) => void;
+  errors: FieldErrors;
+  label?: string;
+  hint?: string;
+  noun?: string;
+}) {
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ error?: string; size?: number }>({});
   const bad = !!get(errors, "screenshot") || !!note.error;
+  const handleRef = useRef<(f: File) => void>(() => {});
+
+  // Paste an image anywhere on the page while this step is open (text pastes are left alone).
+  useEffect(() => {
+    function onPaste(e: ClipboardEvent) {
+      const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith("image/"));
+      if (!file) return;
+      e.preventDefault();
+      handleRef.current(file);
+    }
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, []);
 
   async function pick(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = ""; // allow re-picking the same file
-    if (!file) return;
+    if (file) await handle(file);
+  }
+
+  async function handle(file: File) {
     setBusy(true);
     setNote({});
     try {
@@ -175,19 +208,21 @@ function ScreenshotField({ value, onChange, errors }: { value: string; onChange:
       setBusy(false);
     }
   }
+  handleRef.current = (f) => void handle(f);
 
   return (
     <div>
       <p className="label">
-        Payment screenshot<span aria-hidden> *</span>
+        {label}
+        <span aria-hidden> *</span>
       </p>
       <p id={`${id}-hint`} className="-mt-1 mb-2 text-sm text-[var(--w-muted)]">
-        A screenshot of the payment confirmation showing the transaction ID and amount. We compress it before uploading.
+        {hint} Attach a file, or copy the image and paste it here (Ctrl+V). We compress it before uploading.
       </p>
       <div className="flex flex-wrap items-center gap-4">
         {value && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="Payment screenshot preview" className="h-28 w-auto border-2 border-[var(--w-rule)] bg-black/30 object-contain" />
+          <img src={value} alt={`${label} preview`} className="h-28 w-auto border-2 border-[var(--w-rule)] bg-black/30 object-contain" />
         )}
         <label className={`btn ${value ? "btn-ghost" : "btn-primary"} cursor-pointer`} aria-disabled={busy}>
           <input
@@ -200,7 +235,7 @@ function ScreenshotField({ value, onChange, errors }: { value: string; onChange:
             onChange={pick}
             disabled={busy}
           />
-          {busy ? "Compressing…" : value ? "Change screenshot" : "Attach screenshot"}
+          {busy ? "Compressing…" : value ? `Change ${noun}` : `Attach ${noun}`}
         </label>
         {note.size && !busy && <span className="text-sm text-[var(--w-muted)]">Ready · {Math.max(1, Math.round(note.size / 1024))} KB</span>}
       </div>
@@ -381,7 +416,7 @@ export function RegistrationForm({ c }: { c: Competition }) {
           </div>
         </div>
         <p className="mt-5 text-[var(--w-muted)]">
-          We&apos;ve received your registration and {v.maju ? "challan details" : "payment screenshot"}. A confirmation email is on its way to {v.member1.email}
+          We&apos;ve received your registration and {v.maju ? "paid challan" : "payment screenshot"}. A confirmation email is on its way to {v.member1.email}
           {hasThird || v.member2.email ? " (the other members are copied in)" : ""}. Keep your reference number for check-in.
         </p>
         <p className="mt-4 text-sm text-[var(--w-muted)]">Questions: {site.email}</p>
@@ -570,8 +605,8 @@ export function RegistrationForm({ c }: { c: Competition }) {
                     Go to the <strong className="text-[var(--w-text)]">{payment.majuChallan.office}</strong> at MAJU and ask for a ProCUP 2027 challan of{" "}
                     <strong className="text-[var(--w-text)]">{pkr(amount)}</strong>.
                   </li>
-                  <li>Pay the challan and keep your paid copy.</li>
-                  <li>Enter the challan ID below. We&apos;ll email your team a confirmation when you submit.</li>
+                  <li>Pay the challan and take a clear photo of your paid copy.</li>
+                  <li>Enter the challan details below and attach the photo. We&apos;ll email your team a confirmation when you submit.</li>
                 </ol>
               ) : (
                 <ol className="mt-3 grid list-decimal gap-1 pl-5 text-[var(--w-muted)]">
@@ -606,6 +641,14 @@ export function RegistrationForm({ c }: { c: Competition }) {
                   <Text label="Date the challan was paid" name="paymentDate" required type="date" reg={register("paymentDate")} errors={errors} />
                 </Group>
                 <input type="hidden" {...register("screenshot")} />
+                <ScreenshotField
+                  value={watch("screenshot") || ""}
+                  onChange={(v) => setValue("screenshot", v, { shouldValidate: true })}
+                  errors={errors}
+                  label="Photo of the paid challan"
+                  hint="A clear photo or scan of your paid SFC challan, with the challan ID, amount and paid stamp visible."
+                  noun="challan photo"
+                />
               </>
             ) : (
               <>

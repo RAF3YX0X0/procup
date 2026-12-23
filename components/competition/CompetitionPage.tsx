@@ -8,7 +8,7 @@ import { Section, Divider } from "@/components/ui/Section";
 import { Faq } from "@/components/ui/Faq";
 import { RegisterSection } from "./RegisterSection";
 import { ExampleProblem } from "./ExampleProblem";
-import { BuildHotbar, CodeRain, Terminal, Ticker } from "./WorldHud";
+import { BuildHotbar, CodeRain, Terminal } from "./WorldHud";
 import { JsonLd, competitionJsonLd } from "@/lib/jsonld";
 import { competitions, site, type Competition } from "@/content/site";
 
@@ -21,10 +21,10 @@ export function CompetitionPage({ c }: { c: Competition }) {
       <JsonLd data={competitionJsonLd(c)} />
 
       {/* ---------------- HERO ---------------- */}
-      <WorldHero world={c.world} backdrop={<Backdrop world={c.world} height={c.world === "overworld" ? "78%" : "55%"} />} minH="min-h-[92svh]">
+      <WorldHero world={c.world} backdrop={<Backdrop world={c.world} height="55%" />} minH="min-h-[92svh]">
         {c.world === "netherite" && <CodeRain className="absolute inset-0 -z-[5] h-full w-full opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_75%)]" />}
         <div className="container-x grid min-h-[92svh] items-center gap-10 pb-20 pt-[calc(var(--nav-h)+40px)] lg:grid-cols-[1.2fr_1fr]">
-          <div className={c.world === "overworld" ? "border-4 border-[#F7C948] bg-[rgb(6_19_17/.86)] p-5 shadow-[0_8px_0_rgb(0_0_0/.3)] sm:p-8" : ""}>
+          <div>
             <nav aria-label="Breadcrumb" className="mb-6">
               <ol className="flex items-center gap-2 font-press text-[9px] tracking-widest text-[var(--w-text)]/80">
                 <li>
@@ -41,7 +41,7 @@ export function CompetitionPage({ c }: { c: Competition }) {
             <div className="anim-ignite" style={{ animationDelay: ".15s" }}>
               <Mark src={c.mark} size={96} priority className="drop-shadow-[0_0_24px_var(--w-glow)]" />
             </div>
-            <h1 className={`mt-5 anim-ignite-soft ${c.id === "finovate" ? "text-[clamp(2.4rem,9vw,5rem)] tracking-tight" : "text-[clamp(3.4rem,13vw,7.5rem)]"}`} style={{ animationDelay: ".3s" }}>
+            <h1 className={`mt-5 anim-ignite-soft text-[clamp(3.4rem,13vw,7.5rem)]`} style={{ animationDelay: ".3s" }}>
               <CompetitionWordmark id={c.id} />
             </h1>
             <p className="mt-3 font-pixel text-2xl font-medium text-[var(--w-text)]">
@@ -79,23 +79,12 @@ export function CompetitionPage({ c }: { c: Competition }) {
             </div>
           </div>
           <div className="flex justify-center lg:justify-end">
-            {c.world === "netherite" && <Terminal c={c} contestISO="2027-01-02T09:00:00+05:00" />}
+            {c.world === "netherite" && <Terminal c={c} contestISO="2027-01-09T09:00:00+05:00" />}
           </div>
         </div>
       </WorldHero>
 
-      {c.world === "overworld" && (
-        <>
-          <Ticker
-            prize={{ label: "FINOVATE", amount: site.event.prizePool }}
-            items={[`${c.teams} TEAMS`, "PAYMENTS", "SAVING", "LENDING", "FINANCIAL INCLUSION", site.event.datesShort, "REGISTRATIONS CLOSE 31 DEC"]}
-          />
-          <p className="container-x py-2 text-xs text-[var(--w-muted)]">
-            Skyline: original voxel interpretations of I.I. Chundrigar Road landmarks (Pakistan Stock Exchange, State Bank of Pakistan, Habib Bank Plaza, MCB Tower, National Bank of Pakistan HQ). Stylised silhouettes only.
-          </p>
-        </>
-      )}
-      {c.world !== "overworld" && <Divider />}
+      <Divider />
 
       {/* ---------------- WHAT IT IS ---------------- */}
       <Section id="about" eyebrow={`What is ${c.name}?`} title={c.summary} titleClass="!text-2xl sm:!text-3xl md:!text-4xl">
@@ -246,7 +235,7 @@ export function CompetitionPage({ c }: { c: Competition }) {
       <section aria-labelledby="other-worlds" className="pb-20">
         <div className="container-x">
           <h2 id="other-worlds" className="eyebrow mb-4">
-            Other worlds
+            Also at ProCUP
           </h2>
           <ul className="grid gap-3 sm:grid-cols-3">
             {others.map((o) => (
@@ -260,15 +249,6 @@ export function CompetitionPage({ c }: { c: Competition }) {
                 </Link>
               </li>
             ))}
-            <li>
-              <Link href="/gg-night" data-world="ggnight" className="panel flex items-center gap-4 p-4 transition-transform hover:-translate-y-1">
-                <Mark src={site.ggNight.mark} size={44} />
-                <span>
-                  <span className="block font-pixel text-xl font-bold">GG Night</span>
-                  <span className="text-sm text-[var(--w-muted)]">Coming soon</span>
-                </span>
-              </Link>
-            </li>
           </ul>
         </div>
       </section>

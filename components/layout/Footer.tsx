@@ -2,17 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Mark } from "@/components/brand/Mark";
 import { ProCupWordmark } from "@/components/brand/Wordmarks";
 import { PressureBar } from "@/components/brand/PressureBar";
 import { routes, site } from "@/content/site";
 
 export function Footer() {
-  const pathname = usePathname() || "/";
-  // CLAUDE.md §1.6 — no Tekno Fest name or logo on the GG Night page.
-  const isGG = pathname.startsWith("/gg-night");
-  const logos = isGG ? site.partners.organisers : [...site.partners.organisers, ...site.partners.coPartners];
+  const logos = [...site.partners.organisers, ...site.partners.coPartners];
 
   return (
     <footer className="relative mt-auto border-t-2 border-[var(--w-rule)] bg-[var(--w-panel)]">
@@ -78,7 +74,7 @@ export function Footer() {
       </div>
       <div className="border-t-2 border-[var(--w-rule)]">
         <div className="container-x flex flex-col gap-3 py-5 text-sm text-[var(--w-muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-pixel text-base text-[var(--w-text)]">{isGG ? "MAJU CodeCraft presents GG Night · ProCUP 2027" : site.creditLine}</p>
+          <p className="font-pixel text-base text-[var(--w-text)]">{site.creditLine}</p>
           <PressureBar className="h-3 w-40" />
         </div>
       </div>

@@ -65,23 +65,6 @@ const underground: Record<WorldId, { rows: number; pick: (x: number, y: number) 
       return h > 0.94 ? "#FF7A1A" : h > 0.86 ? "#4A342C" : h > 0.4 ? "#3A3438" : "#2A2528";
     },
   },
-  overworld: {
-    rows: 6,
-    pick: (x, y) => {
-      const h = hash(x, y);
-      if (y >= -2) return h > 0.5 ? "#7A5434" : "#6B4A2E";
-      if (h > 0.96) return "#2BD4B4";
-      if (h > 0.93) return "#F7C948";
-      return h > 0.5 ? "#7D7D80" : "#6F6F72";
-    },
-  },
-  ggnight: {
-    rows: 4,
-    pick: (x, y) => {
-      const h = hash(x, y);
-      return h > 0.95 ? "#B983FF" : h > 0.5 ? "#161227" : "#100C1E";
-    },
-  },
 };
 
 export interface Run {

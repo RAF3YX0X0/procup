@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
-  keywords: ["ProCUP 2027", "hackathon Karachi", "AI hackathon Pakistan", "competitive programming Pakistan", "fintech competition", "MAJU", "MAJU CodeCraft", "students Pakistan"],
+  keywords: ["ProCUP 2027", "hackathon Karachi", "AI hackathon Pakistan", "competitive programming Pakistan", "MAJU", "MAJU CodeCraft", "students Pakistan"],
   authors: [{ name: "MAJU CodeCraft" }],
   openGraph: {
     type: "website",
@@ -36,7 +36,7 @@ export const viewport: Viewport = {
 };
 
 // Sets the world before first paint so nav/footer colours match the page.
-const worldScript = `(function(){try{var p=location.pathname,w='obsidian';if(p.indexOf('/build-karo')===0)w='builder';else if(p.indexOf('/logic-lagao')===0)w='netherite';else if(p.indexOf('/finovate')===0)w='overworld';else if(p.indexOf('/gg-night')===0)w='ggnight';document.documentElement.setAttribute('data-world',w);}catch(e){}})();`;
+const worldScript = `(function(){try{var p=location.pathname,w='obsidian';if(p.indexOf('/build-karo')===0)w='builder';else if(p.indexOf('/logic-lagao')===0)w='netherite';document.documentElement.setAttribute('data-world',w);}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

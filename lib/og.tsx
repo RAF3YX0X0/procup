@@ -17,7 +17,7 @@ async function svgDataUri(file: string) {
 
 /**
  * Open Graph card built from the brand marks (unaltered SVGs) and real text.
- * `credit: false` drops the Tekno Fest credit line (GG Night).
+ * `credit: false` drops the Tekno Fest credit line.
  */
 export async function ogImage({
   theme,
@@ -78,7 +78,7 @@ export async function ogImage({
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", padding: "0 72px 40px", fontSize: 28, color: t.muted }}>
           <span>{credit ? "MAJU CodeCraft × Tekno Fest present ProCUP 2027" : "MAJU CodeCraft · ProCUP 2027"}</span>
-          <span>1–2 JAN 2027 · MAJU CAMPUS, KARACHI</span>
+          <span>8–9 JAN 2027 · MAJU CAMPUS, KARACHI</span>
         </div>
       </div>
     ),

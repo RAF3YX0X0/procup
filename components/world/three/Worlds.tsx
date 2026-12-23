@@ -8,10 +8,8 @@ import { VoxelMesh, blockMaterial, blockTexture } from "./VoxelMesh";
 import {
   builderPlacements,
   builderScene,
-  ggNightScene,
   netheriteScene,
   obsidianScene,
-  overworldScene,
 } from "@/lib/voxel/scenes";
 import type { WorldId } from "@/content/site";
 
@@ -205,128 +203,12 @@ function NetheriteWorld() {
   );
 }
 
-/* ---------- Overworld: skyline, clouds, coins ---------- */
-function Clouds() {
-  const g = useRef<THREE.Group>(null);
-  const mat = useMemo(() => blockMaterial("cloud") as THREE.Material, []);
-  const clouds = useMemo(
-    () =>
-      [
-        [-30, 30, -40, 10, 4],
-        [5, 34, -46, 14, 5],
-        [30, 28, -38, 9, 4],
-        [-55, 33, -44, 12, 5],
-        [55, 31, -42, 11, 4],
-      ] as const,
-    [],
-  );
-  useFrame((_, dt) => {
-    if (!g.current) return;
-    g.current.children.forEach((c) => {
-      c.position.x += dt * 0.8;
-      if (c.position.x > 75) c.position.x = -75;
-    });
-  });
-  return (
-    <group ref={g}>
-      {clouds.map(([x, y, z, w, d], i) => (
-        <mesh key={i} position={[x, y, z]} material={mat}>
-          <boxGeometry args={[w, 1.4, d]} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Coins() {
-  const g = useRef<THREE.Group>(null);
-  const mat = useMemo(() => blockMaterial("gold") as THREE.Material, []);
-  const coins = useMemo(() => [[-14, 22, -6], [18, 28, -4], [-4, 40, -10], [30, 34, -8], [-28, 26, -8], [6, 20, 4]] as const, []);
-  useFrame((s) => {
-    g.current?.children.forEach((c, i) => {
-      c.rotation.y = now() * 1.2 + i;
-      c.position.y = coins[i][1] + Math.sin(now() + i) * 0.6;
-    });
-  });
-  return (
-    <group ref={g}>
-      {coins.map(([x, y, z], i) => (
-        <mesh key={i} position={[x, y, z]} rotation={[Math.PI / 2, 0, 0]} material={mat}>
-          <cylinderGeometry args={[1.3, 1.3, 0.35, 10]} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function OverWorld() {
-  const data = useMemo(overworldScene, []);
-  return (
-    <>
-      <color attach="background" args={["#7EC8F0"]} />
-      <fog attach="fog" args={["#A9DBF5", 60, 140]} />
-      <hemisphereLight args={["#DFF3FF", "#4FA83A", 1.0]} />
-      <directionalLight position={[20, 40, 25]} intensity={1.6} color="#FFF6DC" />
-      <VoxelMesh voxels={data.voxels} />
-      <Clouds />
-      <Coins />
-      <CameraRig base={data.anchors.camera} look={data.anchors.look} dolly={6} sway={2} />
-    </>
-  );
-}
-
-/* ---------- GG Night: stage lights & fireflies ---------- */
-function Beams() {
-  const g = useRef<THREE.Group>(null);
-  const colors = ["#B983FF", "#EDEBA8", "#8F5BFF", "#EDEBA8", "#B983FF"];
-  useFrame((s) => {
-    g.current?.children.forEach((c, i) => {
-      c.rotation.z = Math.sin(now() * 0.6 + i * 1.3) * 0.5;
-    });
-  });
-  return (
-    <group ref={g} position={[0, 11, -12]}>
-      {colors.map((c, i) => (
-        <group key={i} position={[-8 + i * 4, 0, 0]}>
-          <mesh position={[0, 9, 0]} rotation={[0, 0, 0]}>
-            <coneGeometry args={[3, 18, 16, 1, true]} />
-            <meshBasicMaterial color={c} transparent opacity={0.08} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
-}
-
-function GGNightWorld() {
-  const data = useMemo(ggNightScene, []);
-  return (
-    <>
-      <color attach="background" args={["#090619"]} />
-      <fog attach="fog" args={["#120B2A", 22, 58]} />
-      <ambientLight intensity={0.7} color="#A68CFF" />
-      <hemisphereLight args={["#6B4BD6", "#07060C", 1.1]} />
-      <pointLight position={[0, 8, -8]} intensity={14} color="#B983FF" distance={22} />
-      <pointLight position={[-6, 4, -6]} intensity={6} color="#EDEBA8" distance={12} />
-      <Stars radius={70} depth={30} count={2200} factor={4} fade speed={0.6} />
-      <VoxelMesh voxels={data.voxels} />
-      <Beams />
-      <Sparkles count={80} scale={[30, 8, 20]} position={[0, 3, -4]} size={4} speed={0.3} color="#EDEBA8" />
-      <CameraRig base={data.anchors.camera} look={[0, 5, -9]} />
-    </>
-  );
-}
-
 export function WorldScene({ world }: { world: WorldId }) {
   switch (world) {
     case "builder":
       return <BuilderWorld />;
     case "netherite":
       return <NetheriteWorld />;
-    case "overworld":
-      return <OverWorld />;
-    case "ggnight":
-      return <GGNightWorld />;
     default:
       return <ObsidianWorld />;
   }

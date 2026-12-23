@@ -1,6 +1,6 @@
 import { projectCells } from "@/lib/voxel/project";
 import { encodePng } from "@/lib/voxel/png";
-import { builderScene, ggNightScene, netheriteScene, obsidianScene, overworldScene } from "@/lib/voxel/scenes";
+import { builderScene, netheriteScene, obsidianScene } from "@/lib/voxel/scenes";
 import type { WorldId } from "@/content/site";
 
 const skies: Record<WorldId, string> = {
@@ -10,17 +10,12 @@ const skies: Record<WorldId, string> = {
     "radial-gradient(ellipse 55% 40% at 50% 60%, rgb(46 212 122 / .18), transparent 70%), linear-gradient(#07080A, #11140F 60%, #12130F)",
   netherite:
     "radial-gradient(ellipse 70% 35% at 60% 85%, rgb(255 106 26 / .45), transparent 70%), linear-gradient(#120504, #2A0C05 55%, #1A0905)",
-  overworld: "linear-gradient(#3E9FE0, #84C9F0 55%, #CDEFFF)",
-  ggnight:
-    "radial-gradient(ellipse 60% 45% at 50% 30%, rgb(185 131 255 / .32), transparent 70%), linear-gradient(#05040B, #150E31 65%, #07060C)",
 };
 
 const scenes: Record<WorldId, () => ReturnType<typeof obsidianScene>> = {
   obsidian: obsidianScene,
   builder: builderScene,
   netherite: netheriteScene,
-  overworld: overworldScene,
-  ggnight: ggNightScene,
 };
 
 function seeded(n: number) {
@@ -32,8 +27,6 @@ const particleColors: Record<WorldId, string> = {
   obsidian: "#B983FF",
   builder: "#2ED47A",
   netherite: "#FF9A26",
-  overworld: "#F7C948",
-  ggnight: "#EDEBA8",
 };
 
 const imageCache = new Map<WorldId, { uri: string; minX: number; maxY: number; w: number; h: number }>();
@@ -66,15 +59,13 @@ function terrainImage(world: WorldId) {
 export function Backdrop({ world, height = "62%" }: { world: WorldId; height?: string }) {
   const p = terrainImage(world);
   const { w, h } = p;
-  const night = world !== "overworld";
   const particleColor = particleColors[world];
 
   return (
     <div className="backdrop-fallback absolute inset-0 transition-opacity duration-1000" aria-hidden>
       <div className="absolute inset-0" style={{ background: skies[world] }} />
 
-      {night &&
-        Array.from({ length: 28 }, (_, i) => (
+      {Array.from({ length: 28 }, (_, i) => (
           <span
             key={`s${i}`}
             className="absolute block"
@@ -83,49 +74,8 @@ export function Backdrop({ world, height = "62%" }: { world: WorldId; height?: s
               top: `${seeded(i + 99) * 55}%`,
               width: seeded(i + 7) > 0.8 ? 4 : 2,
               height: seeded(i + 7) > 0.8 ? 4 : 2,
-              background: world === "ggnight" && i % 5 === 0 ? "#B983FF" : "#F5EEE6",
+              background: "#F5EEE6",
               animation: `twinkle ${2 + seeded(i + 3) * 4}s ${seeded(i + 5) * 4}s steps(3) infinite`,
-            }}
-          />
-        ))}
-
-      {world === "overworld" &&
-        [
-          [8, 14, 18],
-          [38, 8, 24],
-          [70, 18, 16],
-          [88, 6, 12],
-        ].map(([l, t, wv], i) => (
-          <span
-            key={`c${i}`}
-            className="absolute block"
-            style={{
-              left: `${l}%`,
-              top: `${t}%`,
-              width: `${wv}vw`,
-              height: "3.2vw",
-              minHeight: 14,
-              background: "#fff",
-              boxShadow: "inset 0 -6px 0 #E3EEF6",
-              opacity: 0.95,
-              animation: `cloud-drift ${70 + i * 25}s linear infinite`,
-            }}
-          />
-        ))}
-
-      {world === "ggnight" &&
-        [0, 1, 2, 3, 4].map((i) => (
-          <span
-            key={`b${i}`}
-            className="absolute bottom-[30%] block origin-bottom"
-            style={{
-              left: `${10 + i * 16}%`,
-              width: "16vw",
-              height: "70%",
-              background: `linear-gradient(to top, ${i % 2 ? "rgb(237 235 168 / .2)" : "rgb(185 131 255 / .22)"}, transparent)`,
-              clipPath: "polygon(45% 100%, 55% 100%, 100% 0, 0 0)",
-              transform: `rotate(${(i - 2) * 9}deg)`,
-              animation: `flicker ${3 + i}s ease-in-out infinite`,
             }}
           />
         ))}

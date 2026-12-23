@@ -23,7 +23,7 @@ export default function SponsorPage() {
             Build with the next <span className="text-[var(--w-acc)]">500 builders.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-[var(--w-text)]/90">
-            Two days, three competitions and GG Night at {site.event.venue}. Here is how your brand can be part of it.
+            Two days and two competitions at {site.event.venue}. Here is how your brand can be part of it.
           </p>
           <a href="#enquire" className="btn btn-primary mt-8 self-start">
             Send an enquiry

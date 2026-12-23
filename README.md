@@ -44,7 +44,6 @@ Everything is in **`content/site.ts`**:
 | Sponsor slots ("Your logo here") | `partners.sponsorSlots`: add `name` + `logo` (put the file in `public/partners/`) |
 | Sponsor page copy and partnership types | `sponsor` |
 | Contacts, socials | `contact`, `socials` (add a `url` to make a social live) |
-| GG Night date / passes | `ggNight` |
 
 **Team photos:** drop a square JPG (600×600+) into `public/team/` named `firstname-lastname.jpg` (e.g. `areeba-kalwar.jpg`; titles like "Ms." are ignored). The About page picks it up on the next build; until then a generated pixel avatar is shown. You can also set `photo: "file.jpg"` on a person.
 
@@ -56,13 +55,12 @@ Everything is in **`content/site.ts`**:
 |---|---|---|---|
 | Build Karo | 3,000 | 3,500 | 3,000 |
 | Logic Lagao | 2,500 | 3,000 | 2,500 |
-| Finovate | 2,000 | 2,500 | 2,000 |
 
-Codes are refused during early bird ("discounts apply on normal prices"). Teams that tick the **MAJU** box pay the early-bird price until registrations close on 31 Dec (not advertised on the form). No price ever goes below early bird. The payment account is set in `payment.number` / `payment.accountName`; while empty, the form says details are coming soon.
+Ambassador codes are accepted any time and always count toward the ambassador's ranking, but only take PKR 500 off from 28 Dec; society codes are refused during early bird. One code per team. Teams that tick the **MAJU** box pay the early-bird price until registrations close on 7 Jan (not advertised on the form). No price ever goes below early bird. The payment account is set in `payment.number` / `payment.accountName`; while empty, the form says details are coming soon.
 
 **Email (Microsoft 365 SMTP):** the site sends from `CodeCraft.Society@jinnah.edu`: a "registration confirmed" email to each team (lead + members copied) and the sponsor / ambassador / contact forms straight to the inbox. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (see `.env.example`). Resend is an optional backup.
 
-- **Team caps:** Build Karo 50, Finovate 50, Logic Lagao 65, set in the `competition_caps` table and enforced by a database trigger, so two teams can't both take the last spot. Change a cap by editing that table. Teams with status `Rejected` don't count, so rejecting a fake or duplicate registration frees its spot.
+- **Team caps:** Build Karo 50, Logic Lagao 65, set in the `competition_caps` table and enforced by a database trigger, so two teams can't both take the last spot. Change a cap by editing that table. Teams with status `Rejected` don't count, so rejecting a fake or duplicate registration frees its spot.
 - Brand ambassador and sponsorship forms are emailed, not stored in Supabase.
 - When a competition is full, its registration section shows "Registrations full" and the API refuses new teams. The form also shows how many spots are left.
 - A transaction ID can only be used once.
@@ -72,13 +70,13 @@ Codes are refused during early bird ("discounts apply on normal prices"). Teams 
 
 **Registration form:** the site's own stepped form (questions mirror the original Microsoft Forms; edit them in `lib/registration.ts` and `components/forms/RegistrationForm.tsx`). Fees come from `fees` in `content/site.ts`; payment details from `payment`. Registrations go to Supabase; ambassador, sponsor, contact and notify-me forms are emailed to CodeCraft.Society@jinnah.edu.
 
-After **31 Dec 2026** (PKT) the registration form switches to "Registrations closed" automatically, and the API stops accepting registrations.
+After **7 Jan 2027** (PKT) the registration form switches to "Registrations closed" automatically, and the API stops accepting registrations.
 
 **Brand Ambassadors (`/ambassadors`):** copy, perks, steps and FAQs are in `ambassadors` in `content/site.ts`. Applications use the built-in form (emailed to CodeCraft.Society@jinnah.edu like the sponsor form). To use a Microsoft/Google form instead, set `ambassadors.formUrl` to its embed link.
 
 **Pixel font:** Jersey 15 (`assets/fonts/Jersey15-latin.woff2`) for headings, wordmarks and numbers. It replaced Pixelify Sans, whose c / e / g and digits were hard to read.
 
-**Brand rules to keep in mind** (from `CLAUDE.md` §1): no money talk except prizes and fees; "open to all students and learners across Pakistan, colleges first"; final competition names only; prize pools always via the `<Prize>` component (small "UP TO"); email exactly `CodeCraft.Society@jinnah.edu`; no Tekno Fest on `/gg-night`; marks in `public/brand/` are never edited.
+**Brand rules to keep in mind** (from `CLAUDE.md` §1): no money talk except prizes and fees; "open to all students and learners across Pakistan, colleges first"; final competition names only; prize pools always via the `<Prize>` component (small "UP TO"); email exactly `CodeCraft.Society@jinnah.edu`; marks in `public/brand/` are never edited.
 
 ---
 
@@ -100,8 +98,7 @@ After **31 Dec 2026** (PKT) the registration form switches to "Registrations clo
 app/
   layout.tsx            fonts, world tokens (from brand-tokens.json), nav, footer, smooth scroll, world transition
   page.tsx              Home (obsidian world)
-  build-karo/ logic-lagao/ finovate/   competition worlds (shared template)
-  gg-night/             coming-soon world (no Tekno Fest)
+  build-karo/ logic-lagao/   competition worlds (shared template)
   register/ ambassadors/ about/ sponsor/ contact/
   not-found.tsx         "You fell into the void"
   api/enquiry/route.ts  sponsor / contact / ambassador / notify → email (SMTP, Resend backup)
@@ -111,7 +108,7 @@ app/
 components/
   brand/       Wordmarks (real text), Mark (fixed SVGs), Prize, PressureBar
   world/       Backdrop (server-rendered pixel diorama), Lazy3D, WorldHero
-  world/three/ VoxelMesh (instanced blocks), Worlds (5 scenes), WorldCanvas
+  world/three/ VoxelMesh (instanced blocks), Worlds (3 scenes), WorldCanvas
   home/ competition/ about/ forms/ layout/ ui/
 content/site.ts  all copy
 lib/
@@ -129,8 +126,6 @@ public/  brand/ logos/ video/ audio/ team/ partners/
 | Home, About, Sponsor, Contact, 404 | **Obsidian** | Night sky, obsidian ground with crying-obsidian glow, floating shards and particles. On the home hero a portal ignites (pixel swirl shader) behind the trophy and wordmark; scrolling dollies the camera towards it. |
 | Build Karo | **Obsidian builder zone** | Scaffolding and a cream/green build that is placed block by block in a loop; a "now placing" hotbar walks through Brief → Demo. |
 | Logic Lagao | **Netherite** | Netherite bricks, ancient-debris clusters, basalt pillars, lava pools with flickering light and embers; transparent code rain and a terminal with a live contest clock. |
-| Finovate | **Overworld** | Daylight, grass, blocky clouds, spinning gold coins and a stylised voxel skyline of I.I. Chundrigar Road landmarks (no logos or signage); a ticker strip in Finovate colours. |
-| GG Night | **GG Night** | Indigo starry sky, block stage with truss, sweeping stage beams and fireflies; "COMING SOON", countdown and notify-me. |
 
 All art is generated in code: no external textures, no game assets.
 

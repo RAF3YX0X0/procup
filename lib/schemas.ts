@@ -40,7 +40,7 @@ export const contactSchema = z.object({
 export const notifySchema = z.object({
   kind: z.literal("notify"),
   email,
-  topic: z.enum(["gg-night", "build-karo", "logic-lagao", "finovate"]),
+  topic: z.enum(["build-karo", "logic-lagao"]),
   website,
 });
 

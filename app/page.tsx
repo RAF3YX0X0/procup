@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Backdrop } from "@/components/world/Backdrop";
 import { WorldHero } from "@/components/world/WorldHero";
 import { Mark } from "@/components/brand/Mark";
-import { ProCupWordmark, GGNightWordmark } from "@/components/brand/Wordmarks";
+import { ProCupWordmark } from "@/components/brand/Wordmarks";
 import { Prize } from "@/components/brand/Prize";
 import { PressureBar } from "@/components/brand/PressureBar";
 import { Countdown } from "@/components/ui/Countdown";
@@ -38,7 +38,7 @@ export default function HomePage() {
             {site.event.venue} · {site.event.hours}
           </p>
           <div className="mt-7">
-            <Countdown to={site.event.startISO} label="Countdown to ProCUP 2027, 1 January 2027 9:00 AM PKT" doneText="ProCUP 2027 is live" />
+            <Countdown to={site.event.startISO} label="Countdown to ProCUP 2027, 8 January 2027 9:00 AM PKT" doneText="ProCUP 2027 is live" />
           </div>
           <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Link href="/register" className="btn btn-primary">
@@ -82,34 +82,18 @@ export default function HomePage() {
         eyebrow="Choose your world"
         title={
           <>
-            Three portals. <span className="text-[var(--w-acc)]">One cup.</span>
+            Two portals. <span className="text-[var(--w-acc)]">One cup.</span>
           </>
         }
         lead="Every competition is its own world. Step through a portal to see the format and registration form."
       >
-        <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid gap-6 md:grid-cols-2">
           {competitions.map((c) => (
             <li key={c.id}>
               <PortalCard c={c} />
             </li>
           ))}
         </ul>
-        <Link
-          href="/gg-night"
-          data-world="ggnight"
-          className="group mt-6 flex flex-col items-start gap-5 overflow-hidden border-4 border-[#2C2546] p-5 sm:flex-row sm:items-center sm:p-6"
-          style={{ background: "linear-gradient(120deg,#07060C,#1A1238)" }}
-        >
-          <Mark src={site.ggNight.mark} size={64} className="transition-transform group-hover:-translate-y-1" />
-          <span className="flex-1">
-            <span className="eyebrow block">{site.ggNight.type} · Coming soon</span>
-            <span role="heading" aria-level={3} className="mt-2 block text-5xl">
-              <GGNightWordmark />
-            </span>
-            <span className="mt-2 block text-[var(--w-muted)]">{site.ggNight.summary}</span>
-          </span>
-          <span className="btn btn-primary">Peek inside →</span>
-        </Link>
       </Section>
 
       <Divider />

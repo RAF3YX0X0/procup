@@ -8,7 +8,7 @@ import { competitions, type CompetitionId } from "@/content/site";
 
 /**
  * /register: pick a competition (tabs), and its form loads inline in that competition's world colours.
- * Deep links: /register#build-karo, #logic-lagao, #finovate.
+ * Deep links: /register#build-karo, #logic-lagao.
  */
 export function RegisterHub() {
   const [active, setActive] = useState<CompetitionId>(competitions[0].id);
@@ -42,7 +42,7 @@ export function RegisterHub() {
 
   return (
     <div>
-      <div role="tablist" aria-label="Choose a competition" className="grid gap-3 sm:grid-cols-3">
+      <div role="tablist" aria-label="Choose a competition" className="grid gap-3 sm:grid-cols-2">
         {competitions.map((x, i) => {
           const on = x.id === active;
           return (

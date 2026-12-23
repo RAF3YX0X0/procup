@@ -13,8 +13,6 @@ export const heardFromOptions = ["Instagram", "LinkedIn", "Outreach drive at my 
 export const yesNo = ["Yes", "No"] as const;
 export const aiLevels = ["Beginner", "Intermediate", "Advanced"] as const;
 export const languages = ["C++", "Java", "Python"] as const;
-export const fintechAreas = ["Payments", "Saving", "Lending", "Financial inclusion", "Islamic fintech"] as const;
-export const skills = ["Development", "Design", "Business"] as const;
 
 /** Largest accepted screenshot data URL (~900 KB of base64, about 670 KB of JPEG). */
 export const SCREENSHOT_MAX_CHARS = 900_000;
@@ -38,7 +36,7 @@ const emptyMember = z.object({ name: opt(), email: opt(), whatsapp: opt(), year:
 
 export const registrationSchema = z
   .object({
-    competition: z.enum(["build-karo", "logic-lagao", "finovate"]),
+    competition: z.enum(["build-karo", "logic-lagao"]),
     teamName: z.string().trim().min(2, "Enter your team name").max(80),
     institutionType: z.enum(institutionTypes, { errorMap: () => ({ message: choose }) }),
     maju: z.boolean().optional(),
@@ -59,15 +57,11 @@ export const registrationSchema = z
     aiLevel: z.enum(aiLevels).optional(),
     techStack: opt(500),
     links: opt(500),
-    // Build Karo + Finovate
     laptops: z.enum(yesNo).optional(),
     // Logic Lagao
     handles: opt(500),
     language: z.enum(languages).optional(),
     pastContests: opt(500),
-    // Finovate
-    fintechAreas: z.array(z.enum(fintechAreas)).optional(),
-    skills: z.array(z.enum(skills)).optional(),
 
     /** Bank transaction ID, or the SFC challan ID for MAJU teams. */
     tid: z.string().trim().min(4, "Enter the transaction ID").max(60),
@@ -131,11 +125,6 @@ export function crossFieldIssues(d: Partial<RegistrationInput>): { path: (string
     need(d.laptops, "laptops");
   }
   if (d.competition === "logic-lagao") need(d.language, "language");
-  if (d.competition === "finovate") {
-    need(d.fintechAreas?.length, "fintechAreas", "Pick at least one");
-    need(d.skills?.length, "skills", "Pick at least one");
-    need(d.laptops, "laptops");
-  }
   return out;
 }
 
@@ -155,7 +144,7 @@ export function feeFor(c: Pick<Competition, "fees">, opts: { maju?: boolean; has
 
 /** Short, readable reference (no 0/O/1/I), e.g. BK-7F3KQ. */
 export function makeRef(id: CompetitionId) {
-  const prefix = { "build-karo": "BK", "logic-lagao": "LL", finovate: "FN" }[id];
+  const prefix = { "build-karo": "BK", "logic-lagao": "LL" }[id];
   const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
   const bytes = crypto.getRandomValues(new Uint8Array(5));
   return `${prefix}-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
@@ -164,11 +153,7 @@ export function makeRef(id: CompetitionId) {
 /** Fields validated on each step of the website form. */
 export function stepFields(id: CompetitionId): { title: string; fields: string[] }[] {
   const about =
-    id === "build-karo"
-      ? ["aiLevel", "techStack", "links", "laptops", "heardFrom"]
-      : id === "logic-lagao"
-        ? ["language", "handles", "pastContests", "heardFrom"]
-        : ["fintechAreas", "skills", "laptops", "heardFrom"];
+    id === "build-karo" ? ["aiLevel", "techStack", "links", "laptops", "heardFrom"] : ["language", "handles", "pastContests", "heardFrom"];
   return [
     { title: "Team", fields: ["teamName", "maju", "institutionType", "institutionName", "city"] },
     { title: "Members", fields: ["member1", "member2", "hasThird", "member3"] },

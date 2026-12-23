@@ -1,7 +1,6 @@
 /**
  * Voxel layouts for each world, generated in code. All structures are original,
- * stylised block builds. The Finovate skyline is a silhouette-level homage to
- * I.I. Chundrigar Road landmarks, with no logos, signage or trademarks.
+ * stylised block builds, with no logos, signage or trademarks.
  */
 import type { BlockKind } from "./textures";
 
@@ -163,81 +162,4 @@ export function netheriteScene(): SceneData {
   v.box(-4, 1, -9, 8, 1, 4, "netherite");
   v.box(-3, 2, -9, 6, 1, 3, "netherite");
   return { voxels: v.list(), anchors: { lava: [5, 0, -7], camera: [0, 6, 14] } };
-}
-
-/* ---------------- Overworld (Finovate) — stylised I.I. Chundrigar Road skyline ---------------- */
-export function overworldScene(): SceneData {
-  const v = new VoxelSet();
-  for (let x = -44; x <= 44; x++) for (let z = -30; z <= 8; z++) v.set(x, 0, z, "grass");
-  // road
-  for (let x = -44; x <= 44; x++) for (let z = -12; z <= -10; z++) v.set(x, 0, z, "stone");
-
-  // 1) Pakistan Stock Exchange — modern block with stepped glass crown (stylised)
-  const psx = { x: -36, z: -24 };
-  v.box(psx.x, 1, psx.z, 11, 9, 7, (x, y) => (y % 3 === 0 ? "concrete" : "glass"));
-  v.box(psx.x + 2, 10, psx.z + 1, 7, 4, 5, (x, y) => (y === 13 ? "concrete" : "glass"));
-  v.box(psx.x + 4, 14, psx.z + 2, 3, 2, 3, "concrete");
-
-  // 2) State Bank of Pakistan — classical colonnade base + central tower (stylised)
-  const sbp = { x: -22, z: -24 };
-  v.box(sbp.x, 1, sbp.z, 15, 6, 7, (x, y, z) => {
-    if (z === sbp.z + 6 && y < 6 && (x - sbp.x) % 2 === 1) return "sandstone";
-    return y === 6 ? "sandstone" : y === 1 ? "sandstone" : "concrete";
-  });
-  v.box(sbp.x + 4, 7, sbp.z + 1, 7, 13, 5, (x, y) => (y % 2 === 0 ? "concrete" : x % 2 ? "glass" : "concrete"));
-  v.box(sbp.x + 5, 20, sbp.z + 2, 5, 1, 3, "sandstone");
-
-  // 3) Habib Bank Plaza — slender round tower with vertical fins (stylised)
-  v.cylinder(-3, -21, 1, 34, 3.6, (x, y, z, a) => {
-    if (y >= 33) return "concrete";
-    const fin = Math.round(((a + Math.PI) / (Math.PI * 2)) * 16) % 2 === 0;
-    return fin ? "concrete" : "glass";
-  });
-  v.cylinder(-3, -21, 35, 2, 2.2, () => "concrete");
-
-  // 4) MCB Tower — tall slab with setbacks and a mast (stylised)
-  const mcb = { x: 8, z: -25 };
-  v.box(mcb.x, 1, mcb.z, 8, 30, 6, (x, y) => (x === mcb.x || x === mcb.x + 7 ? "concrete" : y % 4 === 0 ? "concrete" : "glass"));
-  v.box(mcb.x + 1, 31, mcb.z + 1, 6, 4, 4, "glass");
-  v.box(mcb.x + 2, 35, mcb.z + 2, 4, 2, 2, "concrete");
-  for (let y = 37; y <= 42; y++) v.set(mcb.x + 3, y, mcb.z + 2, "concrete");
-
-  // 5) National Bank of Pakistan HQ — tower crowned with arches (stylised)
-  const nbp = { x: 23, z: -24 };
-  v.box(nbp.x, 1, nbp.z, 10, 24, 7, (x, y) => (y % 3 === 0 ? "concrete" : x % 3 === 0 ? "concrete" : "glass"));
-  for (let x = nbp.x; x < nbp.x + 10; x++) {
-    const arch = (x - nbp.x) % 3 !== 0;
-    v.set(x, 25, nbp.z + 6, arch ? "glass" : "concrete");
-    v.set(x, 26, nbp.z + 6, "concrete");
-    v.set(x, 26, nbp.z, "concrete");
-    v.set(x, 25, nbp.z, arch ? "glass" : "concrete");
-  }
-
-  // trees along the road
-  for (let x = -40; x <= 40; x += 8) {
-    for (let y = 1; y <= 2; y++) v.set(x, y, -8, "dirt");
-    v.box(x - 1, 3, -9, 3, 2, 3, "grassTop");
-  }
-  return {
-    voxels: v.list(),
-    anchors: { camera: [6, 14, 58], look: [2, 15, -20] },
-  };
-}
-
-/* ---------------- GG Night ---------------- */
-export function ggNightScene(): SceneData {
-  const v = new VoxelSet();
-  const r = rng(31);
-  for (let x = -18; x <= 18; x++) for (let z = -16; z <= 6; z++) v.set(x, 0, z, r() > 0.9 ? "obsidian" : "night");
-  // stage
-  v.box(-9, 1, -12, 18, 2, 7, "stage");
-  // trusses
-  for (let y = 3; y <= 11; y++) {
-    v.set(-9, y, -12, "scaffold");
-    v.set(8, y, -12, "scaffold");
-  }
-  for (let x = -9; x <= 8; x++) v.set(x, 11, -12, "scaffold");
-  // speaker stacks
-  [-12, 11].forEach((x) => v.box(x, 1, -10, 2, 5, 2, "netherite"));
-  return { voxels: v.list(), anchors: { stage: [0, 3, -9], camera: [0, 6, 16] } };
 }

@@ -3,7 +3,7 @@
 -- Safe to re-run (everything is "if not exists" / "or replace").
 --
 -- Creates
---   registrations          team registrations (Build Karo, Logic Lagao, Finovate), capped per competition
+--   registrations          team registrations (Build Karo, Logic Lagao), capped per competition
 --   competition_caps       the team limit per competition
 --   payment-screenshots    private Storage bucket for the payment screenshots uploaded on the form
 --   ambassadors            brand ambassadors and their codes (PC-<name>-<institution>-<serial>)
@@ -24,7 +24,6 @@ create table if not exists public.competition_caps (
 
 insert into public.competition_caps (competition, max_teams) values
   ('build-karo', 50),   -- AI Hackathon
-  ('finovate', 50),
   ('logic-lagao', 65)   -- Competitive Programming
 on conflict (competition) do update set max_teams = excluded.max_teams;
 

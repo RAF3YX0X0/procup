@@ -7,7 +7,7 @@ import { site } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Register",
-  description: `Register your team for Build Karo, Logic Lagao or Finovate at ProCUP 2027. Open to all students and learners across Pakistan, colleges first. Registrations close ${site.event.registrationClosesLabel}.`,
+  description: `Register your team for Build Karo or Logic Lagao at ProCUP 2027. Open to all students and learners across Pakistan, colleges first. Registrations close ${site.event.registrationClosesLabel}.`,
   alternates: { canonical: "/register" },
   openGraph: { url: "/register" },
 };

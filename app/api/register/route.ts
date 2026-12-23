@@ -20,7 +20,7 @@ import { normalizeCode } from "@/lib/ambassadors";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const competitionIds: CompetitionId[] = ["build-karo", "logic-lagao", "finovate"];
+const competitionIds: CompetitionId[] = ["build-karo", "logic-lagao"];
 const pkr = (n: number) => `PKR ${n.toLocaleString("en-US")}`;
 
 function members(d: RegistrationInput) {
@@ -55,9 +55,7 @@ function toRow(d: RegistrationInput, ref: string, expected: number, screenshot: 
   const specific: Row =
     d.competition === "build-karo"
       ? { "AI/ML experience": d.aiLevel, "Tech stack": d.techStack, "GitHub / portfolio": d.links, "Every member brings a laptop": d.laptops }
-      : d.competition === "logic-lagao"
-        ? { "Preferred language": d.language, "Codeforces / LeetCode / CodeChef handles": d.handles, "Past contests": d.pastContests }
-        : { "Fintech areas": d.fintechAreas?.join(", "), "Team skills": d.skills?.join(", "), "Every member brings a laptop": d.laptops };
+      : { "Preferred language": d.language, "Codeforces / LeetCode / CodeChef handles": d.handles, "Past contests": d.pastContests };
 
   return {
     Ref: ref,
@@ -96,9 +94,7 @@ function toDbRow(d: RegistrationInput, ref: string, expected: number, screenshot
   const details =
     d.competition === "build-karo"
       ? { aiLevel: d.aiLevel, techStack: d.techStack, links: d.links, laptops: d.laptops }
-      : d.competition === "logic-lagao"
-        ? { language: d.language, handles: d.handles, pastContests: d.pastContests }
-        : { fintechAreas: d.fintechAreas, skills: d.skills, laptops: d.laptops };
+      : { language: d.language, handles: d.handles, pastContests: d.pastContests };
   return {
     ref,
     competition: d.competition,

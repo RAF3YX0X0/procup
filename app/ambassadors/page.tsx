@@ -147,7 +147,7 @@ export default async function AmbassadorsPage() {
         id="rankings"
         eyebrow="Rankings"
         title="Ambassador leaderboard"
-        lead={`Registrations with each ambassador's code, across Build Karo, Logic Lagao and Finovate. ${a.target} registrations unlocks a shield; the #1 ambassador wins a cash prize. Updates every minute.`}
+        lead={`Registrations with each ambassador's code, across Build Karo and Logic Lagao. ${a.target} registrations unlocks a shield; the #1 ambassador wins a cash prize. Updates every minute.`}
       >
         <Leaderboard entries={rankings} target={a.target} />
       </Section>

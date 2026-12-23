@@ -7,9 +7,9 @@
  * final competition names only, exact email capitalisation, etc.).
  */
 
-export type WorldId = "obsidian" | "builder" | "netherite" | "overworld" | "ggnight";
+export type WorldId = "obsidian" | "builder" | "netherite";
 
-export type CompetitionId = "build-karo" | "logic-lagao" | "finovate";
+export type CompetitionId = "build-karo" | "logic-lagao";
 
 export interface Faq {
   q: string;
@@ -109,27 +109,27 @@ export const site = {
   tagline: "Code · Under · Pressure",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://procup2027.vercel.app").replace(/\/$/, ""),
   description:
-    "ProCUP 2027 is a two-day tech competition at MAJU Campus, Karachi: an AI hackathon, a competitive programming contest and a fintech module. Open to all students and learners across Pakistan, colleges first. UP TO PKR 500,000 in prizes.",
+    "ProCUP 2027 is a two-day tech competition at MAJU Campus, Karachi: an AI hackathon and a competitive programming contest. Open to all students and learners across Pakistan, colleges first. UP TO PKR 500,000 in prizes.",
   creditLine: "MAJU CodeCraft × Tekno Fest present ProCUP 2027",
   email: "CodeCraft.Society@jinnah.edu",
 
   event: {
-    startISO: "2027-01-01T09:00:00+05:00", // countdown target (PKT)
-    endISO: "2027-01-02T18:00:00+05:00",
-    datesLabel: "Fri 1 – Sat 2 January 2027",
-    datesShort: "1–2 JAN 2027",
+    startISO: "2027-01-08T09:00:00+05:00", // countdown target (PKT)
+    endISO: "2027-01-09T18:00:00+05:00",
+    datesLabel: "Fri 8 – Sat 9 January 2027",
+    datesShort: "8–9 JAN 2027",
     hours: "8 AM – 6 PM each day · no overnight stay",
     venue: "MAJU Campus, Karachi",
     venueFull: "Mohammad Ali Jinnah University (MAJU), Karachi",
     prizePool: "500,000",
     scale: [
-      { value: "165", label: "teams (up to)" },
+      { value: "115", label: "teams (up to)" },
       { value: "~500", label: "participants" },
       { value: "1,500+", label: "footfall" },
     ],
     /** Registration closes at the end of this day (PKT). */
-    registrationClosesISO: "2026-12-31T23:59:59+05:00",
-    registrationClosesLabel: "31 December 2026",
+    registrationClosesISO: "2027-01-07T23:59:59+05:00",
+    registrationClosesLabel: "7 January 2027",
   },
 
   organiser: {
@@ -165,20 +165,19 @@ export const site = {
   keyDates: [
     { date: "2 Dec 2026", title: "Introductory session & ProCUP 2027 reveal", detail: "C-Block Auditorium, MAJU" },
     { date: "27 Dec 2026", title: "Early bird ends", detail: "Early-bird prices until 27 December" },
-    { date: "31 Dec 2026", title: "Registrations close", detail: "All competitions" },
-    { date: "1–2 Jan 2027", title: "ProCUP 2027", detail: "MAJU Campus, Karachi" },
+    { date: "7 Jan 2027", title: "Registrations close", detail: "All competitions" },
+    { date: "8–9 Jan 2027", title: "ProCUP 2027", detail: "MAJU Campus, Karachi" },
   ],
 
   schedule: [
     {
       day: "Day 1",
-      date: "Fri 1 Jan",
+      date: "Fri 8 Jan",
       title: "Opening & build",
       items: [
         "Opening ceremony",
         "Problem statements revealed",
         "Build Karo begins",
-        "Finovate challenge",
         "Mentor rounds",
         "Recruitment desks",
         "Food & vendor zone",
@@ -186,13 +185,13 @@ export const site = {
     },
     {
       day: "Day 2",
-      date: "Sat 2 Jan",
-      title: "Showcase & GG Night",
+      date: "Sat 9 Jan",
+      title: "Showcase & awards",
       items: [
         "Logic Lagao contest",
         "Build Karo project showcase",
         "Judging",
-        "Closing ceremony & awards at GG Night",
+        "Closing ceremony & awards",
       ],
     },
   ],
@@ -248,7 +247,7 @@ export const site = {
         { time: "Day 1 · All day", title: "Build Karo begins", detail: "Mentor rounds through the day" },
         { time: "Day 2 · Morning", title: "Final build sprint" },
         { time: "Day 2 · Afternoon", title: "Project showcase & judging" },
-        { time: "Day 2 · Evening", title: "Awards at GG Night" },
+        { time: "Day 2 · Evening", title: "Closing ceremony & awards" },
       ],
       judges: { label: "Judges & mentors announced soon", count: 4 },
       faqs: [
@@ -312,12 +311,12 @@ export const site = {
       fees: { early: 2500, normal: 3000 },
       feeConfirmed: true,
       teamSize: "2–3 members",
-      day: "Day 2 · Sat 2 Jan",
+      day: "Day 2 · Sat 9 Jan",
       format: [
         { label: "Format", value: "Timed algorithmic contest" },
         { label: "Rules", value: "Standard competitive programming rules" },
         { label: "Ranking", value: "Problems solved, then time and penalties" },
-        { label: "When", value: "Day 2 · Sat 2 Jan" },
+        { label: "When", value: "Day 2 · Sat 9 Jan" },
       ],
       eligibility: [
         "Open to all students and learners across Pakistan, colleges first",
@@ -336,7 +335,7 @@ export const site = {
         { time: "Day 2 · Morning", title: "Check-in & practice round" },
         { time: "Day 2 · Midday", title: "Logic Lagao contest", detail: "Timed problem set" },
         { time: "Day 2 · Afternoon", title: "Scoreboard freeze & results" },
-        { time: "Day 2 · Evening", title: "Awards at GG Night" },
+        { time: "Day 2 · Evening", title: "Closing ceremony & awards" },
       ],
       judges: { label: "Problem setters & judges announced soon", count: 4 },
       faqs: [
@@ -401,145 +400,16 @@ else:
         ],
       },
     },
-    {
-      id: "finovate",
-      name: "Finovate",
-      type: "Fintech Module",
-      world: "overworld",
-      worldName: "Overworld",
-      mark: "/brand/finovate-mark.svg",
-      tagline: "Build the future of money, on a real brief.",
-      summary:
-        "Teams design and build a fintech solution (payments, saving, lending, financial inclusion) on a brief from a fintech or banking partner, judged by industry leaders.",
-      description: [
-        "Step into the world of financial technology. Analyse financial datasets, identify suspicious transaction patterns, make data-driven decisions, and develop solutions to real-world banking and financial challenges.",
-        "Finovate is ProCUP's fintech module. Teams get a brief from a fintech or banking partner and design and build a solution: payments, saving, lending or financial inclusion.",
-        "Your work is judged by industry leaders who build financial products for a living.",
-      ],
-      teams: 50,
-      prizePool: "140,000",
-      prizes: [
-        { place: "1st", amount: "80,000" },
-        { place: "2nd", amount: "40,000" },
-        { place: "3rd", amount: "20,000" },
-      ],
-      fee: "PKR 2,000 per team early bird (till 27 Dec) · PKR 2,500 after",
-      fees: { early: 2000, normal: 2500 },
-      feeConfirmed: true,
-      teamSize: "2–3 members",
-      day: "Day 1 · Fri 1 Jan",
-      format: [
-        { label: "Brief", value: "From a fintech or banking partner" },
-        { label: "Themes", value: "Payments, saving, lending, financial inclusion" },
-        { label: "Output", value: "Designed and built fintech solution + pitch" },
-        { label: "Judging", value: "Industry leaders" },
-      ],
-      eligibility: [
-        "Open to all students and learners across Pakistan, colleges first",
-        "Teams of 2–3 members",
-        "CNIC or B-Form plus a student ID on the day",
-        "Under-18s need guardian consent",
-      ],
-      rules: [
-        "Solutions must address the partner brief",
-        "Prototypes, mock data and sandboxes are allowed; real customer data is not",
-        "Pitch time is strictly enforced",
-        "Judges' decisions are final",
-      ],
-      rulesNote: "Summary only. The full rulebook will be published here before registrations close.",
-      timeline: [
-        { time: "Day 1 · Morning", title: "Opening ceremony & brief reveal" },
-        { time: "Day 1 · All day", title: "Finovate challenge", detail: "Design, build and mentor rounds" },
-        { time: "Day 1 · Afternoon", title: "Pitches to industry judges" },
-        { time: "Day 2 · Evening", title: "Awards at GG Night" },
-      ],
-      judges: { label: "Industry judges announced soon", count: 4 },
-      faqs: [
-        { q: "Do I need a finance background?", a: "No. You need to understand the brief and build something people would use. Mentors help with the domain." },
-        { q: "Will we get API access?", a: "Where the partner provides a sandbox, details will be shared with registered teams." },
-        { q: "Is design judged too?", a: "Yes. Judges look at the problem, the product, the experience and the pitch." },
-      ],
-      example: {
-        title: "Meridian Bank: Merchant Risk Screening",
-        statement: [
-          "Meridian Bank has detected unusual activity across several merchant accounts. You are given a transaction dataset containing the merchant, beneficiary, transaction amount, and status for each payment.",
-          "Your task is to identify beneficiaries that may require further investigation. A beneficiary must satisfy BOTH of the following conditions:",
-        ],
-        conditions: ["The beneficiary received 3 or more transactions.", "The total value of those transactions is at least PKR 80,000."],
-        input:
-          "The file meridian_bank_transactions.csv contains the transaction records. Each row represents one transaction. The amount_pkr column contains the transaction value in Pakistani rupees. Read the file, calculate the transaction count and total amount for each beneficiary, and print the IDs of all beneficiaries that meet both conditions in alphabetical order.",
-        output: "Print each qualifying beneficiary_id on a separate line. If no beneficiary qualifies, print NO RISK FOUND.",
-        samples: [{ output: "BEN-104\nBEN-415" }],
-        dataset: {
-          file: "/samples/meridian_bank_transactions.csv",
-          columns: ["transaction_id", "timestamp", "merchant", "beneficiary_id", "amount_pkr", "status"],
-          rows: [
-            ["TXN001", "11/1/2026 9:10", "Northstar Supplies", "BEN-104", "42000", "APPROVED"],
-            ["TXN002", "11/1/2026 9:35", "Crescent Mart", "BEN-208", "18000", "APPROVED"],
-            ["TXN003", "11/1/2026 10:05", "Northstar Supplies", "BEN-104", "35000", "APPROVED"],
-            ["TXN004", "11/1/2026 10:40", "Urban Foods", "BEN-311", "12500", "REVIEW"],
-            ["TXN005", "11/1/2026 11:15", "Northstar Supplies", "BEN-104", "28000", "APPROVED"],
-            ["TXN006", "11/1/2026 11:50", "Crescent Mart", "BEN-208", "22000", "APPROVED"],
-            ["TXN007", "11/1/2026 12:20", "BluePeak Traders", "BEN-415", "51000", "APPROVED"],
-            ["TXN008", "11/1/2026 13:05", "Urban Foods", "BEN-311", "16000", "REVIEW"],
-            ["TXN009", "11/1/2026 13:45", "Crescent Mart", "BEN-208", "19000", "APPROVED"],
-            ["TXN010", "11/1/2026 14:10", "BluePeak Traders", "BEN-415", "47000", "APPROVED"],
-            ["TXN011", "11/1/2026 14:55", "Northstar Supplies", "BEN-104", "12000", "APPROVED"],
-            ["TXN012", "11/1/2026 15:30", "BluePeak Traders", "BEN-415", "9000", "APPROVED"],
-          ],
-        },
-        solutions: [
-          {
-            lang: "Python",
-            code: `import pandas as pd
-
-# Load the transaction dataset
-df = pd.read_csv("meridian_bank_transactions.csv")
-
-# Calculate transaction count and total amount per beneficiary
-summary = df.groupby("beneficiary_id").agg(
-    transaction_count=("transaction_id", "count"),
-    total_amount=("amount_pkr", "sum")
-).reset_index()
-
-# Flag beneficiaries meeting BOTH risk conditions
-flagged = summary[
-    (summary["transaction_count"] >= 3) &
-    (summary["total_amount"] >= 80000)
-]
-
-# Display flagged beneficiary IDs in alphabetical order
-result = sorted(flagged["beneficiary_id"].tolist())
-
-if result:
-    for beneficiary in result:
-        print(beneficiary)
-else:
-    print("NO RISK FOUND")`,
-          },
-        ],
-      },
-    },
   ] satisfies Competition[],
-
-  ggNight: {
-    name: "GG Night",
-    type: "Social Night",
-    mark: "/brand/gg-night-mark.svg",
-    summary: "Concert, closing ceremony and awards. Saturday 2 January, evening.",
-    startISO: "2027-01-02T18:00:00+05:00",
-    dateLabel: "Sat 2 Jan 2027 · Evening",
-    passes: "Passes: details soon",
-  },
 
   faqs: [
     { q: "Who can take part?", a: "All students and learners across Pakistan. Colleges come first, then university students and self-taught learners." },
     { q: "What do I need to bring?", a: "A CNIC or B-Form plus a student ID, your laptop and charger." },
     { q: "I'm under 18. Can I join?", a: "Yes, with guardian consent. Under-18s leave by 6 PM unless a guardian attends." },
     { q: "Is there an overnight stay?", a: "No. Both days run 8 AM – 6 PM." },
-    { q: "When do registrations close?", a: "31 December 2026. Early-bird prices run until 27 December. Each competition page has its own registration form." },
+    { q: "When do registrations close?", a: "7 January 2027. Early-bird prices run until 27 December. Each competition page has its own registration form." },
     { q: "Can I enter more than one competition?", a: "This will be confirmed in the rulebooks. Watch each competition page for updates." },
-    { q: "How big is the prize pool?", a: "UP TO PKR 500,000 across Build Karo, Logic Lagao and Finovate." },
+    { q: "How big is the prize pool?", a: "UP TO PKR 500,000 across Build Karo and Logic Lagao." },
   ] satisfies Faq[],
 
   team: [
@@ -593,7 +463,7 @@ else:
       "ProCUP Brand Ambassadors are students who carry ProCUP to their own campus: telling classmates, sharing the worlds and helping teams sign up. Open to all students and learners across Pakistan, colleges first.",
     /** Optional: embed a Microsoft/Google form instead of the built-in application form. */
     formUrl: "",
-    /** Registrations (across all three competitions) an ambassador needs for the shield. Keep in sync with lib/ambassadors.ts. */
+    /** Registrations (across both competitions) an ambassador needs for the shield. Keep in sync with lib/ambassadors.ts. */
     target: 15,
     perks: [
       {
@@ -612,7 +482,7 @@ else:
     duties: [
       "Spread the word in your college or university: classes, societies, WhatsApp groups",
       "Share ProCUP posts and reels on your socials",
-      "Help teams from your campus register for Build Karo, Logic Lagao and Finovate, with your code",
+      "Help teams from your campus register for Build Karo and Logic Lagao, with your code",
       "Be the point of contact between your campus and the ProCUP team",
     ],
     steps: [
@@ -629,7 +499,7 @@ else:
         a: "Teams enter your code in the registration form. Every registration with your code counts toward your total, in any competition. Until early bird ends on 27 December teams pay the early-bird price; from 28 December your code takes PKR 500 off each team's registration (one discount per team).",
       },
       { q: "What counts as a registration?", a: "Any team that registers with your code. Teams rejected during payment verification don't count." },
-      { q: "When do applications close?", a: `Apply as early as you can. Registrations for the competitions close on 31 December 2026.` },
+      { q: "When do applications close?", a: `Apply as early as you can. Registrations for the competitions close on 7 January 2027.` },
     ],
   },
 
@@ -637,18 +507,17 @@ else:
     why: [
       { title: "Reach builders", text: "Put your brand in front of ~500 builders and 1,500+ visitors across two days." },
       { title: "Recruit talent", text: "Meet and hire from top student talent at the recruitment desks." },
-      { title: "Set a problem track", text: "Set a real problem track for Build Karo or Finovate and see working products." },
-      { title: "Two days + GG Night", text: "Brand presence across both days and the GG Night closing." },
+      { title: "Set a problem track", text: "Set a real problem track for Build Karo and see working products." },
+      { title: "Two full days", text: "Brand presence across both days, including the closing ceremony and awards." },
       { title: "Content reach", text: "Content reach through society and partner channels." },
     ],
     tiers: ["Title", "Co-Title", "Diamond", "Platinum", "Gold"],
-    tracks: ["Problem Track Partner (Build Karo)", "Problem Track Partner (Finovate)", "Custom amount / package"],
+    tracks: ["Problem Track Partner (Build Karo)", "Custom amount / package"],
     inKind: [
       "Print",
       "Food",
       "Beverage",
       "Tech/Cloud/AI credits",
-      "Fintech sandbox",
       "Merchandise",
       "Media",
       "Digital/Social media",
@@ -695,8 +564,6 @@ export const routes = [
   { href: "/", label: "Home", world: "obsidian" as WorldId },
   { href: "/build-karo", label: "Build Karo", world: "builder" as WorldId },
   { href: "/logic-lagao", label: "Logic Lagao", world: "netherite" as WorldId },
-  { href: "/finovate", label: "Finovate", world: "overworld" as WorldId },
-  { href: "/gg-night", label: "GG Night", world: "ggnight" as WorldId },
   { href: "/register", label: "Register", world: "obsidian" as WorldId },
   { href: "/ambassadors", label: "Brand Ambassadors", world: "obsidian" as WorldId },
   { href: "/about", label: "About", world: "obsidian" as WorldId },

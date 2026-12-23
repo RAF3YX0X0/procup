@@ -11,12 +11,10 @@ import {
   aiLevels,
   crossFieldIssues,
   feeFor,
-  fintechAreas,
   heardFromOptions,
   institutionTypes,
   languages,
   registrationSchema,
-  skills,
   stepFields,
   yesNo,
   type RegistrationInput,
@@ -286,8 +284,6 @@ export function RegistrationForm({ c }: { c: Competition }) {
       links: "",
       handles: "",
       pastContests: "",
-      fintechAreas: [],
-      skills: [],
       tid: "",
       payerName: "",
       payerMobile: "",
@@ -548,13 +544,6 @@ export function RegistrationForm({ c }: { c: Competition }) {
                 <Choice legend="Preferred programming language" name="language" options={languages} reg={register("language")} errors={errors} />
                 <Text label="Members' Codeforces, LeetCode or CodeChef handles" hint="Optional" name="handles" reg={register("handles")} errors={errors} />
                 <Text label="Past contests your members have taken part in" hint="Optional, e.g. ICPC" name="pastContests" reg={register("pastContests")} errors={errors} />
-              </>
-            )}
-            {c.id === "finovate" && (
-              <>
-                <Choice legend="Fintech areas your team is interested in" name="fintechAreas" multi options={fintechAreas} reg={register("fintechAreas")} errors={errors} />
-                <Choice legend="Skills in your team" name="skills" multi options={skills} reg={register("skills")} errors={errors} />
-                <Choice legend="Will every member bring a laptop?" name="laptops" options={yesNo} reg={register("laptops")} errors={errors} />
               </>
             )}
             <Choice legend="How did you hear about ProCUP 2027?" name="heardFrom" options={heardFromOptions} reg={register("heardFrom")} errors={errors} />

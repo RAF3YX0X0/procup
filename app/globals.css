@@ -319,10 +319,6 @@ details[open] .faq-icon {
 .world-hero[data-three="on"] .backdrop-fallback {
   opacity: 0;
 }
-@keyframes cloud-drift {
-  from { transform: translateX(-30vw); }
-  to { transform: translateX(130vw); }
-}
 @keyframes wt-break {
   from { opacity: 1; transform: none; }
   to { opacity: 0; transform: translateY(24px) scale(0.6); }

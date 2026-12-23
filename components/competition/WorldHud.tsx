@@ -105,40 +105,6 @@ export function Terminal({ c, contestISO }: { c: Competition; contestISO: string
   );
 }
 
-/* ---------------- Finovate: ticker strip ---------------- */
-export function Ticker({ items, prize }: { items: string[]; prize?: { label: string; amount: string } }) {
-  const all: React.ReactNode[] = [
-    ...(prize
-      ? [
-          <>
-            {prize.label} <Prize amount={prize.amount} className="text-[#F7C948]" />
-          </>,
-        ]
-      : []),
-    ...items,
-  ];
-  const row = (k: string) => (
-    <div key={k} className="flex shrink-0 items-center" aria-hidden={k === "b"}>
-      {all.map((it, i) => (
-        <span key={i} className="flex items-center gap-3 px-6 font-pixel text-lg font-bold whitespace-nowrap">
-          <span className="text-[#2BD4B4]" aria-hidden>
-            ▲
-          </span>
-          {it}
-        </span>
-      ))}
-    </div>
-  );
-  return (
-    <div className="relative overflow-hidden border-y-4 border-[#F7C948] bg-[#0C1E1B] py-3 text-[#EAF4EF]">
-      <div className="flex w-max animate-[marquee_40s_linear_infinite] motion-reduce:animate-none">
-        {row("a")}
-        {row("b")}
-      </div>
-    </div>
-  );
-}
-
 /* ---------------- Build Karo: build hotbar ---------------- */
 const stages = ["Brief", "Idea", "Model", "Build", "Ship", "Demo"];
 export function BuildHotbar() {

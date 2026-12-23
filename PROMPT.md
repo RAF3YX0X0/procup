@@ -1,5 +1,7 @@
 # Build brief: ProCUP 2027 website
 
+> **Update (Dec 2026):** Finovate and GG Night have been dropped, and the event moved to 8–9 January 2027. `CLAUDE.md` has the current details; ignore Finovate, GG Night and the old dates below.
+
 Paste this into Claude Code as the first message (or say "Read PROMPT.md and build it"). All content, brand and rules are in `CLAUDE.md`; follow its rules over anything here.
 
 ---

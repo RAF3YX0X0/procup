@@ -117,7 +117,7 @@ async function sendAmbassadorWelcome(d: AmbassadorInput, code: string) {
   const first = d.name.split(" ")[0];
   const lines = [
     `Share this code with teams from your campus. Registrations only count toward your total when the team enters your code in the registration form.`,
-    `Target: ${AMBASSADOR_TARGET} registrations (across Build Karo, Logic Lagao and Finovate). Hit it and you are eligible for a shield, presented on stage at the closing ceremony.`,
+    `Target: ${AMBASSADOR_TARGET} registrations (across Build Karo and Logic Lagao). Hit it and you are eligible for a shield, presented on stage at the closing ceremony.`,
     `The #1 ambassador with the most registrations gets a cash prize at the closing ceremony.`,
     `Until early bird ends on ${payment.earlyBirdEndsLabel}, teams pay the early-bird price and your code still counts toward your total. After that, your code also takes PKR ${payment.codeDiscount} off each team's registration.`,
     `Every ambassador is welcome at the event. You can follow the rankings at ${site.url}/ambassadors#rankings.`,

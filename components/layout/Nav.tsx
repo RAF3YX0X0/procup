@@ -8,7 +8,7 @@ import { ProCupWordmark } from "@/components/brand/Wordmarks";
 import { SoundToggle } from "./SoundToggle";
 import { LiteToggle } from "./LiteToggle";
 import { worlds, worldForPath } from "@/lib/worlds";
-import { competitions, site } from "@/content/site";
+import { competitions } from "@/content/site";
 
 const primary = [
   { href: "/about", label: "About" },
@@ -17,10 +17,7 @@ const primary = [
   { href: "/contact", label: "Contact" },
 ];
 
-const worldLinks = [
-  ...competitions.map((c) => ({ href: `/${c.id}`, label: c.name, sub: c.type, mark: c.mark, world: c.world })),
-  { href: "/gg-night", label: "GG Night", sub: "Coming soon", mark: site.ggNight.mark, world: "ggnight" as const },
-];
+const worldLinks = competitions.map((c) => ({ href: `/${c.id}`, label: c.name, sub: c.type, mark: c.mark, world: c.world }));
 
 export function Nav() {
   const pathname = usePathname() || "/";

@@ -7,6 +7,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: `${site.url}${r.href === "/" ? "" : r.href}`,
     lastModified: now,
     changeFrequency: "weekly",
-    priority: r.href === "/" ? 1 : ["/build-karo", "/logic-lagao", "/finovate"].includes(r.href) ? 0.9 : 0.6,
+    priority: r.href === "/" ? 1 : ["/build-karo", "/logic-lagao"].includes(r.href) ? 0.9 : 0.6,
   }));
 }

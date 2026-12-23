@@ -21,7 +21,7 @@ function FormSkeleton() {
 
 /**
  * Registration for one competition:
- *  - after 31 Dec 2026 → closed (checked in the browser, so cached static pages stay correct)
+ *  - after 7 Jan 2027 → closed (checked in the browser, so cached static pages stay correct)
  *  - otherwise          → the website's own registration form; submissions go to Supabase
  */
 export function RegisterSection({ c }: { c: Competition }) {

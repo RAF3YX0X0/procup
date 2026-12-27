@@ -1,6 +1,8 @@
 -- ProCUP 2027 · Supabase schema
 -- Run once in the Supabase dashboard: SQL Editor → New query → paste this file → Run.
 -- Safe to re-run (everything is "if not exists" / "or replace").
+-- After this file, also run supabase/security.sql (anti-spam guards). Re-running this file resets
+-- create_ambassador() to the unguarded version, so run security.sql again afterwards.
 --
 -- Creates
 --   registrations          team registrations (Build Karo, Logic Lagao), capped per competition

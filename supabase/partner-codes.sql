@@ -9,10 +9,12 @@
 -- This works with the website as it is today: the current site gives the discount for
 -- ANY text in that box, so the trigger below checks the code in the database:
 --   - stores it uppercased with spaces removed (procupxprocom → PROCUPXPROCOM)
---   - sets registrations.society_code_valid (true / false)
---   - for an unknown code, adds the PKR 500 back onto expected_amount, so the team shows
---     as underpaid in the CRM instead of getting a discount it shouldn't have
--- The next website version also checks the code on the form (and refuses unknown codes).
+--   - REFUSES the registration if the code isn't an active partner code, so nobody gets a
+--     discount with a made-up code. Nothing is saved; the team can fix the code and resubmit.
+--     On the current site the team sees the "transaction ID already used … email us" message
+--     (the only refusal it can show); the next website version says "That society code isn't
+--     valid" on the code field before the team even submits.
+--   - blocked attempts are in Supabase → Logs → Postgres (search "unknown society code")
 --
 -- Add a partner: insert a row into public.partner_codes. Switch one off: status = 'Inactive'.
 -- =============================================================================
@@ -34,7 +36,7 @@ insert into public.partner_codes (code, partner, institution) values
   ('PROCUPXPROCOM',    'FAST PROCOM',                             'FAST NUCES Karachi')
 on conflict (code) do nothing;
 
-alter table public.registrations add column if not exists society_code_valid boolean;
+alter table public.registrations add column if not exists society_code_valid boolean;  -- true when a partner code was used
 create index if not exists registrations_society_code_idx on public.registrations (society_code);
 
 -- ---------------------------------------------------------------------------
@@ -42,9 +44,6 @@ create index if not exists registrations_society_code_idx on public.registration
 -- ---------------------------------------------------------------------------
 create or replace function public.registration_partner_code() returns trigger
 language plpgsql as $$
-declare
-  p           public.partner_codes;
-  early_ends  constant timestamptz := '2026-12-27 23:59:59+05';
 begin
   new.society_code := nullif(upper(regexp_replace(coalesce(new.society_code, ''), '\s', '', 'g')), '');
   if new.society_code is null then
@@ -52,17 +51,14 @@ begin
     return new;
   end if;
 
-  select * into p from public.partner_codes where code = new.society_code and status = 'Active';
-  new.society_code_valid := found;
-
-  -- The current website discounts any society code after early bird (not for MAJU teams, who pay
-  -- early bird anyway, and not alongside an ambassador code). Undo that for unknown codes.
-  if not found
-     and not coalesce(new.maju, false)
-     and nullif(btrim(coalesce(new.ambassador_code, '')), '') is null
-     and now() > early_ends then
-    new.expected_amount := new.expected_amount + 500;
+  if not exists (select 1 from public.partner_codes where code = new.society_code and status = 'Active') then
+    -- errcode 23505 + "tid" is the only refusal the current website shows without emailing the
+    -- registration to the inbox and reporting success (see security.sql).
+    raise exception using
+      errcode = '23505',
+      message = format('tid_guard blocked: unknown society code %s | team=%s | email=%s', new.society_code, new.team_name, new.lead_email);
   end if;
+  new.society_code_valid := true;
   return new;
 end $$;
 

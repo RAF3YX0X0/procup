@@ -56,7 +56,7 @@ Everything is in **`content/site.ts`**:
 | Build Karo | 3,000 | 3,500 | 3,000 |
 | Logic Lagao | 2,500 | 3,000 | 2,500 |
 
-Ambassador codes are accepted any time and always count toward the ambassador's ranking, but only take PKR 500 off from 28 Dec; society codes are refused during early bird. One code per team. Teams that tick the **MAJU** box pay the early-bird price until registrations close on 7 Jan (not advertised on the form). No price ever goes below early bird. The payment account is set in `payment.number` / `payment.accountName`; while empty, the form says details are coming soon.
+Ambassador codes are accepted any time and always count toward the ambassador's ranking, but only take PKR 500 off from 28 Dec; society codes are refused during early bird and must exist in the `partner_codes` table (university / society partners such as `PROCUPXPROCOM`, `PROCUPXALKAWTHAR`; set up with [`supabase/partner-codes.sql`](supabase/partner-codes.sql)). One code per team. Teams that tick the **MAJU** box pay the early-bird price until registrations close on 7 Jan (not advertised on the form). No price ever goes below early bird. The payment account is set in `payment.number` / `payment.accountName`; while empty, the form says details are coming soon.
 
 **Email (Microsoft 365 SMTP):** the site sends from `CodeCraft.Society@jinnah.edu`: a "registration confirmed" email to each team (lead + members copied) and the sponsor / ambassador / contact forms straight to the inbox. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (see `.env.example`). Resend is an optional backup.
 

@@ -8,6 +8,7 @@ import {
   CompetitionFullError,
   DuplicateTidError,
   findAmbassador,
+  findPartnerCode,
   getCapacity,
   insertRow,
   removeScreenshot,
@@ -40,7 +41,7 @@ function decodeScreenshot(dataUrl: string): Buffer | null {
 }
 
 /** One row per team, as label/value pairs for the backup email. */
-function toRow(d: RegistrationInput, ref: string, expected: number, screenshot: string, ambassadorName?: string): Row {
+function toRow(d: RegistrationInput, ref: string, expected: number, screenshot: string, ambassadorName?: string, partnerName?: string): Row {
   const m = (n: 1 | 2 | 3) => {
     const x = n === 1 ? d.member1 : n === 2 ? d.member2 : d.member3;
     const on = n < 3 || d.hasThird === "Yes";
@@ -70,7 +71,7 @@ function toRow(d: RegistrationInput, ref: string, expected: number, screenshot: 
     ...m(2),
     ...m(3),
     "Ambassador code": d.ambassadorCode ? `${d.ambassadorCode}${ambassadorName ? ` (${ambassadorName})` : ""}` : "",
-    "Society code": d.societyCode,
+    "Society code": d.societyCode ? `${d.societyCode}${partnerName ? ` (${partnerName})` : ""}` : "",
     "Referred by society": d.referredBy,
     "Heard about ProCUP from": d.heardFrom,
     ...specific,
@@ -235,6 +236,25 @@ export async function POST(req: Request) {
     }
   }
 
+  // Society / university partner code: must be an active row in partner_codes (supabase/partner-codes.sql).
+  d.societyCode = normalizeCode(d.societyCode) || undefined;
+  let partnerName: string | undefined;
+  if (d.societyCode && supabaseConfigured()) {
+    try {
+      const p = await findPartnerCode(d.societyCode);
+      if (!p) {
+        return NextResponse.json(
+          { ok: false, error: "That society code isn't valid. Check it with your society, or leave it empty.", issues: { societyCode: ["Unknown code"] } },
+          { status: 400 },
+        );
+      }
+      partnerName = p.partner;
+    } catch (e) {
+      // Don't block a paying team if the lookup fails; the database trigger re-checks the code.
+      console.error("[register] partner code lookup failed", e);
+    }
+  }
+
   const c = getCompetition(d.competition);
   const hasCode = Boolean(d.ambassadorCode || d.societyCode) && !isEarlyBird();
   const expected = feeFor(c, { maju: d.maju, hasCode });
@@ -272,7 +292,7 @@ export async function POST(req: Request) {
   }
 
   const inDb = saved;
-  const row = toRow(d, ref, expected, inDb ? `payment-screenshots/${shotFile}` : "Attached to this email", ambassadorName);
+  const row = toRow(d, ref, expected, inDb ? `payment-screenshots/${shotFile}` : "Attached to this email", ambassadorName, partnerName);
 
   // 2) If the screenshot isn't in Supabase, email the whole registration (with the screenshot) to the society.
   if (!inDb && mailConfigured()) {

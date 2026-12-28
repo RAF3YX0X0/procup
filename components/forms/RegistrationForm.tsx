@@ -30,6 +30,9 @@ const pkr = (n: number) => `PKR ${n.toLocaleString("en-US")}`;
 
 /** Result of checking an ambassador code with the server. "unknown" = couldn't check (the server checks again on submit). */
 type AmbCheck = { code: string; status: "checking" | "valid" | "invalid" | "unknown"; name?: string; institution?: string };
+/** Society / university partner code check (same shape; name = partner). */
+type SocCheck = AmbCheck;
+const SOC_INVALID = "We couldn't find that society code. Check it with your society, or leave it empty.";
 
 /* ---------------- small field helpers ---------------- */
 function Err({ errors, name, id }: { errors: FieldErrors; name: string; id: string }) {
@@ -301,7 +304,10 @@ export function RegistrationForm({ c }: { c: Competition }) {
   const ambCode = normalizeCode(watch("ambassadorCode"));
   const ambOk = Boolean(ambCode) && amb?.code === ambCode && (amb.status === "valid" || amb.status === "unknown");
   // Codes only take money off after early bird; an ambassador code before then still counts toward the ambassador.
-  const hasCode = !early && (ambOk || Boolean((watch("societyCode") || "").trim()));
+  const [soc, setSoc] = useState<SocCheck | null>(null);
+  const socCode = normalizeCode(watch("societyCode"));
+  const socOk = Boolean(socCode) && soc?.code === socCode && (soc.status === "valid" || soc.status === "unknown");
+  const hasCode = !early && (ambOk || socOk);
   const amount = feeFor(c, { maju, hasCode });
   const codeApplied = hasCode && !maju && amount < c.fees.normal;
 
@@ -334,6 +340,28 @@ export function RegistrationForm({ c }: { c: Competition }) {
     return r;
   }
 
+  /** Asks the server whether a society / university partner code exists. */
+  async function checkSociety(raw: string): Promise<SocCheck | null> {
+    const code = normalizeCode(raw);
+    if (!code) {
+      setSoc(null);
+      return null;
+    }
+    if (soc?.code === code && soc.status !== "checking") return soc;
+    setSoc({ code, status: "checking" });
+    let r: SocCheck;
+    try {
+      const res = await fetch(`/api/partner-codes?code=${encodeURIComponent(code)}`);
+      const data = (await res.json()) as { valid?: boolean | null; partner?: string; institution?: string };
+      r = data.valid === true ? { code, status: "valid", name: data.partner, institution: data.institution } : data.valid === false ? { code, status: "invalid" } : { code, status: "unknown" };
+    } catch {
+      r = { code, status: "unknown" };
+    }
+    setSoc(r);
+    if (r.status === "invalid") setError("societyCode", { type: "custom", message: SOC_INVALID });
+    return r;
+  }
+
   async function next() {
     const fields = steps[step].fields;
     const ok = await trigger(fields as (keyof RegistrationInput)[], { shouldFocus: true });
@@ -345,6 +373,13 @@ export function RegistrationForm({ c }: { c: Competition }) {
       const r = await checkAmbassador(getValues("ambassadorCode") || "");
       if (r?.status === "invalid") {
         setError("ambassadorCode", { type: "custom", message: "We couldn't find that ambassador code. Check it with your ambassador, or leave it empty." }, { shouldFocus: true });
+        return;
+      }
+    }
+    if (fields.includes("societyCode") && getValues("societyCode")?.trim()) {
+      const r = await checkSociety(getValues("societyCode") || "");
+      if (r?.status === "invalid") {
+        setError("societyCode", { type: "custom", message: SOC_INVALID }, { shouldFocus: true });
         return;
       }
     }
@@ -573,7 +608,24 @@ export function RegistrationForm({ c }: { c: Competition }) {
                   </p>
                 )}
               </div>
-              <Text label="Society referral code" name="societyCode" autoCapitalize="characters" reg={register("societyCode")} errors={errors} />
+              <div>
+                <Text
+                  label="Society referral code"
+                  name="societyCode"
+                  placeholder="PROCUPX…"
+                  autoCapitalize="characters"
+                  reg={register("societyCode", { onBlur: (e: ChangeEvent<HTMLInputElement>) => void checkSociety(e.target.value) })}
+                  errors={errors}
+                />
+                {socCode && soc?.code === socCode && soc.status === "checking" && <p className="mt-1.5 text-sm text-[var(--w-muted)]">Checking code…</p>}
+                {socCode && soc?.code === socCode && soc.status === "valid" && (
+                  <p className="mt-1.5 text-sm text-[var(--w-acc2)]">
+                    ✓ {soc.name}
+                    {soc.institution && soc.institution !== soc.name ? ` · ${soc.institution}` : ""}
+                    <span className="block text-[var(--w-muted)]">{maju ? "MAJU teams already pay the early-bird price." : `PKR ${payment.codeDiscount} off applied.`}</span>
+                  </p>
+                )}
+              </div>
               <div className="sm:col-span-2">
                 <Text label="Referred by a society? Which society and institution?" hint="Optional" name="referredBy" reg={register("referredBy")} errors={errors} />
               </div>

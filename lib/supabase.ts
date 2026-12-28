@@ -80,6 +80,15 @@ export async function findAmbassador(code: string): Promise<Ambassador | null> {
   return (data as Ambassador | null) ?? null;
 }
 
+export type PartnerCode = { code: string; partner: string; institution: string; discount: number };
+
+/** An active university / society partner code (public.partner_codes, supabase/partner-codes.sql), or null. */
+export async function findPartnerCode(code: string): Promise<PartnerCode | null> {
+  const { data, error } = await supabase().from("partner_codes").select("code, partner, institution, discount").eq("code", code).eq("status", "Active").maybeSingle();
+  check(error, "find partner code");
+  return (data as PartnerCode | null) ?? null;
+}
+
 export type NewAmbassador = {
   name: string;
   email: string;

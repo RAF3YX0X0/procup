@@ -717,8 +717,11 @@ export function RegistrationForm({ c }: { c: Competition }) {
             )}
             <Check name="confirm" reg={register("confirm")} errors={errors}>
               I confirm every member will bring a CNIC or B-Form and a student ID, the details above are correct, and we agree to the competition rules and to photos and
-              videos being taken at the event. *
+              videos being taken at the event. I understand that fees are non-refundable once registration is done. *
             </Check>
+            <p className="border-l-4 border-[var(--w-acc2)] pl-4 text-sm text-[var(--w-muted)]">
+              <strong className="text-[var(--w-text)]">No refunds.</strong> Once your registration is submitted, the fee will not be refunded.
+            </p>
             <div className="border-2 border-[var(--w-rule)] bg-black/20 p-4 text-sm text-[var(--w-muted)]">
               <p>
                 <strong className="text-[var(--w-text)]">{watch("teamName") || "Your team"}</strong> · {c.name} · {hasThird ? 3 : 2} members · {pkr(amount)}
